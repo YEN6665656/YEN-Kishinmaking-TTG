@@ -58,7 +58,41 @@ function toDox(value) {
     return BigInt(text);
   } catch { return 0n; }
 }
-function fmtDox(value) { return toDox(value).toLocaleString("en-US"); }
+function fmtDox(value) {
+  const dox = toDox(value);
+  if (dox < 1_000_000n) return dox.toLocaleString("en-US");
+
+  const suffixes = ["M","B","T","Qa","Qi","Sx","Sp","Oc","No","Dc","UDc","DDc","TDc","QaDc","QiDc","SxDc","SpDc","OcDc","NoDc","Vg"];
+  const digits = dox.toString().length;
+  let exponent = Math.floor((digits - 1) / 3) * 3;
+
+  if (exponent < 6) exponent = 6;
+  if (exponent / 3 - 2 >= suffixes.length) {
+    return `${formatCompactMantissa(dox, exponent)}e${exponent}`;
+  }
+
+  let scale = 10n ** BigInt(exponent);
+  let tenths = (dox * 10n + scale / 2n) / scale;
+  if (tenths >= 1000n) {
+    exponent += 3;
+    scale = 10n ** BigInt(exponent);
+    tenths = (dox * 10n + scale / 2n) / scale;
+  }
+
+  const whole = tenths / 10n;
+  const decimal = tenths % 10n;
+  const suffixIndex = exponent / 3 - 2;
+  if (suffixIndex >= suffixes.length) return `${whole}.${decimal}e${exponent}`;
+  return `${whole}${decimal === 0n ? "" : `.${decimal}`}${suffixes[suffixIndex]}`;
+}
+
+function formatCompactMantissa(dox, exponent) {
+  const scale = 10n ** BigInt(exponent);
+  const tenths = (dox * 10n + scale / 2n) / scale;
+  const whole = tenths / 10n;
+  const decimal = tenths % 10n;
+  return `${whole}${decimal === 0n ? "" : `.${decimal}`}`;
+}
 function fmt(value) { return Math.max(0, Math.floor(Number(value) || 0)).toLocaleString("en-US"); }
 
 let account = null;
@@ -185,6 +219,8 @@ function updateWallet() {
   if (!account) return;
   $("wallet-dox").textContent = fmtDox(account.dox);
   $("battle-dox").textContent = fmtDox(account.dox);
+  $("wallet-dox").title = `${toDox(account.dox).toLocaleString("en-US")} DOX`;
+  $("battle-dox").title = `${toDox(account.dox).toLocaleString("en-US")} DOX`;
 }
 
 function bossCard(boss) {
@@ -385,6 +421,7 @@ function openHelmetShop(){
   setBackground(window.YEN_HELMET.shopBackground || CONFIG.background);
   updateWallet();
   $("helmet-wallet-dox").textContent = fmtDox(account.dox);
+  $("helmet-wallet-dox").title = `${toDox(account.dox).toLocaleString("en-US")} DOX`;
   renderHelmetShop();
 }
 function renderHelmetShop(){
@@ -417,7 +454,11 @@ function renderHelmetShop(){
       acquiredSkills.forEach(id=>{
         if(!account.ownedSkills.some(v=>String(v)===String(id))) account.ownedSkills.push(id);
       });
-      await saveAccount(); updateWallet(); $("helmet-wallet-dox").textContent=fmtDox(account.dox); renderHelmetShop();
+      await saveAccount();
+      updateWallet();
+      $("helmet-wallet-dox").textContent=fmtDox(account.dox);
+      $("helmet-wallet-dox").title=`${toDox(account.dox).toLocaleString("en-US")} DOX`;
+      renderHelmetShop();
       showSaveWarning(`${skill.name} ADDED TO YOUR SKILLS.`, false);
     };
     grid.appendChild(card);
@@ -1060,6 +1101,7 @@ function showVictorySequence(reward,bossName) {
     document.body.appendChild(overlay);
     const strong=overlay.querySelector("strong");
     const target=reward;
+    strong.title=`${target.toLocaleString("en-US")} DOX`;
     let shown=0n;
     const steps=36;
     const increment=target/BigInt(steps)||1n;
@@ -1087,7 +1129,7 @@ function showGameOver() {
   $("boss-music").pause();
   const overlay=document.createElement("div");
   overlay.className="result-sequence defeat-sequence";
-  overlay.innerHTML=`<div class="defeat-static"></div><div class="result-center"><div class="result-kicker">${currentBoss.name} // SIGNAL LOST</div><h1>DEFEATED.</h1><p>YOUR SOUL HAS BEEN CRUSHED.</p></div><div class="loss-reward"><span>DOX KEPT</span><strong>${fmtDox(account.dox)}</strong></div><div class="result-actions"><button id="result-retry" class="menu-button primary">RETURN TO THE FIGHT</button><button id="result-lobby" class="menu-button">RETURN TO LOBBY</button></div>`;
+  overlay.innerHTML=`<div class="defeat-static"></div><div class="result-center"><div class="result-kicker">${currentBoss.name} // SIGNAL LOST</div><h1>DEFEATED.</h1><p>YOUR SOUL HAS BEEN CRUSHED.</p></div><div class="loss-reward"><span>DOX KEPT</span><strong title="${toDox(account.dox).toLocaleString("en-US")} DOX">${fmtDox(account.dox)}</strong></div><div class="result-actions"><button id="result-retry" class="menu-button primary">RETURN TO THE FIGHT</button><button id="result-lobby" class="menu-button">RETURN TO LOBBY</button></div>`;
   document.body.appendChild(overlay);
   $("result-retry").onclick=async()=>{overlay.remove();await transition(()=>startBattle(currentBoss));};
   $("result-lobby").onclick=async()=>{overlay.remove();await transition(()=>{showScreen("lobby-screen");renderLobby();});};
