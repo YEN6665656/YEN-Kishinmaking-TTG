@@ -9,13 +9,6 @@
 <main id="game" class="game-shell">
 <header class="site-header"><a class="brand" href="#" id="brand-home"><span class="brand-mark">Y!</span><span><strong>YEN!</strong><small>BOSS WORLD</small></span></a><div class="header-status"><span class="status-dot"></span><span id="phase-label">WELCOME</span></div></header>
 
-<section id="version-screen" class="version-screen" role="dialog" aria-modal="true" aria-labelledby="version-title">
-  <div class="version-card"><p class="section-kicker"><span class="tiny-diamond"></span> A NEW ERA OF YEN! // BOSS WORLD</p><h1 id="version-title">BEFORE YOU START.</h1><p class="version-intro">We've made big changes to the game, and kept the older version if you prefer the original experience.</p><div class="version-options">
-    <button class="version-option version-og" type="button" data-version="og"><span class="version-number">01 // CLASSIC</span><strong>OG VERSION</strong><span>Keep the original look and familiar game experience.</span><i>ENTER CLASSIC ↗</i></button>
-    <button class="version-option version-new" type="button" data-version="new"><span class="version-number">02 // REBUILT</span><strong>NEW VERSION</strong><span>A reimagined menu, target select, battle UI, effects, and more.</span><i>ENTER THE NEW YEN! ↗</i></button>
-  </div><p class="version-footnote">You can switch versions any time in Settings.</p></div>
-</section>
-
 <!-- START MENU -->
 <section id="start-screen" class="portal-screen">
   <div class="portal-art"><div class="portal-ring"></div><div class="portal-grid"></div><img id="menu-art" class="portal-character" src="assets/menu-idle.png" alt="YEN menu character"></div>
@@ -108,7 +101,7 @@
 </section>
 
 <!-- SETTINGS -->
-<section id="settings-screen" class="portal-subscreen hidden"><div class="subscreen-card settings-card"><p class="section-kicker">PLAY SETTINGS</p><h1>MAKE THE HUNT YOURS.</h1><div class="version-setting"><div><strong>GAME VERSION</strong><small>Switch between the original and the new UI.</small></div><div class="version-setting-options"><button id="version-setting-og" type="button" data-version="og">OG</button><button id="version-setting-new" type="button" data-version="new">NEW</button></div></div><label class="toggle-row"><span>SCREEN EFFECTS <small>Keep the flashes and impact effects.</small></span><input type="checkbox" id="setting-effects" checked><i></i></label><label class="toggle-row"><span>BOSS MUSIC <small>Theme music and merchant ambience.</small></span><input type="checkbox" id="setting-music" checked><i></i></label><label class="toggle-row"><span>REDUCED MOTION <small>Soften shakes and aggressive animations.</small></span><input type="checkbox" id="setting-motion"><i></i></label><div class="sub-actions"><button class="text-button" id="settings-save">SAVE SETTINGS</button><button class="text-button" data-screen="start-screen">← BACK</button></div></div></section>
+<section id="settings-screen" class="portal-subscreen hidden"><div class="subscreen-card settings-card"><p class="section-kicker">PLAY SETTINGS</p><h1>MAKE THE HUNT YOURS.</h1><label class="toggle-row"><span>SCREEN EFFECTS <small>Keep the flashes and impact effects.</small></span><input type="checkbox" id="setting-effects" checked><i></i></label><label class="toggle-row"><span>BOSS MUSIC <small>Theme music and merchant ambience.</small></span><input type="checkbox" id="setting-music" checked><i></i></label><label class="toggle-row"><span>REDUCED MOTION <small>Soften shakes and aggressive animations.</small></span><input type="checkbox" id="setting-motion"><i></i></label><div class="sub-actions"><button class="text-button" id="settings-save">SAVE SETTINGS</button><button class="text-button" data-screen="start-screen">← BACK</button></div></div></section>
 
 <!-- CREDITS -->
 <section id="credits-screen" class="portal-subscreen hidden"><div class="subscreen-card credits-card"><p class="section-kicker">CREDITS</p><h1>THE PEOPLE BEHIND THE HUNT</h1><div class="credit-block"><strong>Owner: UNIX!</strong><span>Coworkers / artist</span><p>Waver_cakes<br>PlazaArts<br>Gain_zero</p></div><div class="credit-rule"></div><p class="credit-small">YEN! BOSS WORLD // BATTLE, MERCHANTS &amp; BAD DECISIONS.</p><button class="text-button" data-screen="start-screen">← BACK</button></div></section>

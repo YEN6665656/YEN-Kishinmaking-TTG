@@ -13,8 +13,8 @@ window.YEN_BOSSES.vaelor={
   cardImage:"assets/Vaelor.png",
   idle:"assets/Vaelor.png",
   fight:"assets/Vaelor.png",
-  music:"assets/malakor-theme.mp3",
-  battleBackground:"assets/malakor-background.png",
+  music:"assets/",
+  battleBackground:"assets/VVF.gif",
   intro:["... (Five layers of ancient steel lock into place. The ground fractures beneath his boots.)"],
   readyMessage:"... (Five layers of ancient steel lock into place. The ground fractures beneath his boots.)",
   playerAttacks:[

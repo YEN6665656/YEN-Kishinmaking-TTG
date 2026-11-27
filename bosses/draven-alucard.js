@@ -14,8 +14,8 @@ window.YEN_BOSSES.dravenAlucard={
   cardImage:"assets/Draven Alucard.png",
   idle:"assets/Draven Alucard.png",
   fight:"assets/Draven Alucard.png",
-  music:"assets/malakor-theme.mp3",
-  battleBackground:"assets/malakor-background.png",
+  music:"assets/",
+  battleBackground:"assets/VVF.gif",
   intro:[`"You broke my hound's armor? Cute. Now let's see how you handle an eternity of bleeding out."`],
   readyMessage:`"You broke my hound's armor? Cute. Now let's see how you handle an eternity of bleeding out."`,
   playerAttacks:[

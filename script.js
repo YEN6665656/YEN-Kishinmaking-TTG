@@ -32,8 +32,8 @@ const wait = ms => new Promise(resolve => setTimeout(resolve, ms));
 const pick = a => a[Math.floor(Math.random() * a.length)];
 const randomInt = (a,b) => Math.floor(Math.random() * (b-a+1)) + a;
 const VERSION_KEY = "yen_version";
-const NEW_BACKGROUND = "assets/yen background.gif";
-let gameVersion = ["og","new"].includes(localStorage.getItem(VERSION_KEY)) ? localStorage.getItem(VERSION_KEY) : null;
+let gameVersion = "og";
+localStorage.setItem(VERSION_KEY, "og");
 
 function playUiSound(id) {
   const audio = $(id);
@@ -42,14 +42,12 @@ function playUiSound(id) {
   audio.play().catch(() => {});
 }
 function setGameVersion(version) {
-  if (version !== "og" && version !== "new") return;
+  if (version !== "og") return;
   gameVersion = version;
   localStorage.setItem(VERSION_KEY, version);
-  document.body.classList.toggle("new-version", version === "new");
-  $("version-setting-og").classList.toggle("active", version === "og");
-  $("version-setting-new").classList.toggle("active", version === "new");
-  $("version-screen").classList.add("hidden");
-  setBackground(version === "new" ? NEW_BACKGROUND : CONFIG.background);
+  document.body.classList.remove("new-version");
+  $("version-screen")?.classList.add("hidden");
+  setBackground(CONFIG.background);
 }
 
 function toDox(value) {
@@ -180,7 +178,7 @@ function showScreen(id) {
   document.querySelectorAll(".portal-screen,.portal-subscreen,.battle-screen").forEach(x => x.classList.add("hidden"));
   $(id)?.classList.remove("hidden");
   setPhaseLabel(id === "lobby-screen" ? "HUNTER LOBBY" : id === "merchant-screen" ? "MERCHANT // OPEN" : id === "helmet-screen" ? "HELMET // PRIVATE DEALER" : id === "helmet-shop-screen" ? "HELMET // KISHIN INVENTORY" : id === "start-screen" ? "WELCOME" : "YEN! // READY");
-  if(id === "start-screen" || id === "lobby-screen") setBackground(gameVersion === "new" ? NEW_BACKGROUND : CONFIG.background);
+  if(id === "start-screen" || id === "lobby-screen") setBackground(CONFIG.background);
 }
 
 function updateWallet() {
@@ -353,9 +351,6 @@ document.querySelectorAll("[data-screen]").forEach(button => button.addEventList
   if (id === "lobby-screen") renderLobby();
 }));
 
-document.querySelectorAll("[data-version]").forEach(button => button.addEventListener("click", () => {
-  setGameVersion(button.dataset.version);
-}));
 document.addEventListener("click", event => {
   if (event.target instanceof Element && event.target.closest("button:not(:disabled),[role='button'],.boss-card,.kishin-shop-card,.skill-card,.potion-card")) {
     playUiSound("click-sound");
@@ -1173,9 +1168,7 @@ setInterval(updateCooldowns,250);
 
 /* ------------------------- BOOT ------------------------- */
 async function boot() {
-  if (gameVersion) setGameVersion(gameVersion);
-  else setBackground(CONFIG.background);
+  setGameVersion("og");
   showScreen("start-screen");
-  if (!gameVersion) $("version-screen").classList.remove("hidden");
 }
 boot();
