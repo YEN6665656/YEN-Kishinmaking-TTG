@@ -1,0 +1,178 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#070911"><title>YEN! // BOSS WORLD</title><link rel="stylesheet" href="style.css?v=20261127-gauntlet1">
+</head>
+<body>
+<div class="ambient ambient-one"></div><div class="ambient ambient-two"></div><div id="scanlines" aria-hidden="true"></div>
+<main id="game" class="game-shell">
+<header class="site-header"><a class="brand" href="#" id="brand-home"><span class="brand-mark">Y!</span><span><strong>YEN!</strong><small>BOSS WORLD</small></span></a><div class="header-status"><span class="status-dot"></span><span id="phase-label">WELCOME</span></div></header>
+
+<section id="version-screen" class="version-screen" role="dialog" aria-modal="true" aria-labelledby="version-title">
+  <div class="version-card"><p class="section-kicker"><span class="tiny-diamond"></span> A NEW ERA OF YEN! // BOSS WORLD</p><h1 id="version-title">BEFORE YOU START.</h1><p class="version-intro">We've made big changes to the game, and kept the older version if you prefer the original experience.</p><div class="version-options">
+    <button class="version-option version-og" type="button" data-version="og"><span class="version-number">01 // CLASSIC</span><strong>OG VERSION</strong><span>Keep the original look and familiar game experience.</span><i>ENTER CLASSIC ↗</i></button>
+    <button class="version-option version-new" type="button" data-version="new"><span class="version-number">02 // REBUILT</span><strong>NEW VERSION</strong><span>A reimagined menu, target select, battle UI, effects, and more.</span><i>ENTER THE NEW YEN! ↗</i></button>
+  </div><p class="version-footnote">You can switch versions any time in Settings.</p></div>
+</section>
+
+<!-- START MENU -->
+<section id="start-screen" class="portal-screen">
+  <div class="portal-art"><div class="portal-ring"></div><div class="portal-grid"></div><img id="menu-art" class="portal-character" src="assets/menu-idle.png" alt="YEN menu character"></div>
+  <div class="portal-copy"><p class="section-kicker"><span class="tiny-diamond"></span> THE HUNT BEGINS HERE</p><h1 class="portal-title">YEN!</h1><p class="portal-subtitle">A place to earn materials, tame bosses, buy ridiculous skills, and become a problem.</p>
+    <div class="menu-buttons"><button class="menu-button primary" data-screen="auth-screen">PLAY <span>↗</span></button><button class="menu-button new-target-shortcut" data-screen="lobby-screen">TARGETS <span>✦</span></button><button class="menu-button" data-screen="settings-screen">SETTINGS <span>⚙</span></button><button class="menu-button" data-screen="credits-screen">CREDITS <span>///</span></button></div>
+    <div class="portal-note"><span>01</span> BOSS HUNTING <i></i><span>02</span> SKILL FORGING <i></i><span>03</span> DOX ECONOMY</div>
+  </div>
+</section>
+
+<!-- AUTH -->
+<section id="auth-screen" class="portal-subscreen hidden">
+  <div class="subscreen-card"><p class="section-kicker">ECHO ACCOUNT ACCESS</p><h1>GET YOUR ACCOUNT FROM ECHO</h1><p class="lead-copy">Use the username and password assigned to you. Accounts are created in the site's <code>accounts.js</code> script; there is no public account-creation form.</p>
+  <form id="auth-form"><label>USERNAME<input id="auth-username" required minlength="3" maxlength="24" autocomplete="username"></label><label>PASSWORD<input id="auth-password" type="password" required maxlength="128" autocomplete="current-password"></label><button class="menu-button primary" type="submit" id="auth-submit">SIGN IN <span>↗</span></button></form><p id="auth-status" class="form-status"></p>
+  <div class="sub-actions"><button class="text-button" data-screen="start-screen">← BACK</button></div></div>
+</section>
+
+<!-- LOBBY -->
+<section id="lobby-screen" class="portal-subscreen hidden">
+  <button id="public-rivals-open" class="rivals-launch"><span class="rivals-live-dot"></span><span><b>PUBLIC RIVALS</b><small>CHALLENGE A FRIEND</small></span><i>↗</i></button>
+  <div class="lobby-top"><div><p class="section-kicker">HUNTER LOBBY</p><h1>CHOOSE YOUR TARGET</h1></div><div class="wallet"><span>DOX</span><strong id="wallet-dox">500,000</strong></div></div>
+  <div class="lobby-grid" id="boss-list"></div><p class="coming-soon">MORE ACHIEVEMENTS WILL BE OUT SOON.</p>
+  <div class="lobby-actions"><button class="lobby-action" data-screen="merchant-screen">MERCHANT</button><button class="lobby-action" data-screen="settings-screen">SETTINGS</button><button class="lobby-action" id="logout-button">SIGN OUT</button></div>
+</section>
+
+<!-- MERCHANT -->
+<section id="merchant-screen" class="portal-subscreen hidden merchant-screen">
+  <div class="merchant-wrap"><div class="merchant-art"><div class="merchant-glow"></div><img id="merchant-image" src="assets/Merchant_Idle.png" alt="Merchant"></div>
+  <div class="merchant-dialog"><p class="section-kicker">THE MERCHANT // NO THREAT DETECTED</p><h1 id="merchant-line">OH. YOU'RE BACK.</h1><p id="merchant-subline">I've got something that'll make your next fight considerably less fair.</p><button id="merchant-next" class="menu-button primary">NEXT <span>→</span></button><div class="merchant-meta"><span id="merchant-dialog-count">01 / 50</span><span id="merchant-skill-count">SKILLS IN STOCK</span></div></div></div>
+  <div id="skill-shop" class="skill-shop hidden"><div class="shop-heading"><div><p class="section-kicker">THE VAULT</p><h2>SKILLS <span id="skill-catalog-count"></span></h2></div><div class="shop-search"><input id="skill-search" placeholder="Search skills..."></div></div><div id="skill-catalog-status" class="skill-catalog-status" aria-live="polite"></div><div id="skill-grid" class="skill-grid"></div><button id="skill-load-more" class="menu-button hidden">LOAD MORE SKILLS</button><div class="potion-vault"><div class="section-kicker"><span class="tiny-diamond"></span> HEALING POTIONS</div><div id="potion-grid" class="potion-grid"></div></div></div>
+  <div class="sub-actions"><button class="text-button" data-screen="lobby-screen">← BACK TO LOBBY</button><button class="text-button" id="open-shop">OPEN SKILL VAULT</button></div>
+</section>
+
+<!-- HELMET // SECOND MERCHANT -->
+<section id="helmet-screen" class="portal-subscreen hidden helmet-screen">
+  <div class="helmet-wrap">
+    <div class="helmet-card-stage">
+      <div class="helmet-card-glow"></div>
+      <article class="boss-card helmet-lobby-card helmet-dialog-card">
+        <div class="boss-card-bg"></div>
+        <div class="boss-card-badge">MERCHANT // KISHIN DEALER</div>
+        <img id="helmet-card-art" class="boss-card-art" src="assets/helmet-idle.svg" alt="Helmet">
+        <div class="boss-card-info"><div class="stars">TARGET DEALER // EXTREME STOCK</div><h2>HELMET</h2><p>FINEST KISHINS // PRIVATE INVENTORY</p></div>
+      </article>
+    </div>
+    <div class="helmet-dialog-panel">
+      <div class="section-kicker">HELMET // PRIVATE KISHIN DEALER</div>
+      <div class="helmet-dialog-line" id="helmet-line">WOAH WOAH WOAH.</div>
+      <p class="helmet-dialog-sub" id="helmet-sub">Hey!</p>
+      <div class="helmet-dialog-progress"><span id="helmet-dialog-count">01 / 09</span><span>IDENTITY CHECK</span></div>
+      <button id="helmet-next" class="menu-button primary">NEXT <span>→</span></button>
+      <div id="helmet-choice" class="helmet-choice hidden">
+        <p>COME SHOP FOR ONE OF MY <b>FINEST KISHINS</b> AYE?</p>
+        <div class="choice-row">
+          <button id="helmet-yes" class="choice-button choice-yes"><span>YES, SHOW ME</span><span>↗</span></button>
+          <button id="helmet-no" class="choice-button choice-no"><span>NO</span><span>×</span></button>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- HELMET KISHIN SHOP -->
+<section id="helmet-shop-screen" class="portal-subscreen hidden helmet-shop-screen">
+  <div class="lobby-top"><div><p class="section-kicker">HELMET'S PRIVATE INVENTORY</p><h1>CHOOSE YOUR KISHIN</h1><p class="helmet-shop-intro">These aren't normal skills. Buy a Kishin and their attack is permanently added to your account.</p></div><div class="wallet"><span>DOX</span><strong id="helmet-wallet-dox">500,000</strong></div></div>
+  <div class="kishin-shop-grid" id="kishin-shop-grid"></div>
+  <div class="sub-actions"><button class="text-button" id="helmet-shop-back">← BACK TO LOBBY</button><span class="helmet-shop-note">HELMET // NO REFUNDS. NO REGRETS.</span></div>
+</section>
+
+
+<!-- PUBLIC RIVALS -->
+<section id="public-rivals-screen" class="portal-subscreen hidden rivals-screen">
+ <div class="rivals-hero"><p class="section-kicker">YEN! // LIVE HUNTER NETWORK</p><h1>PUBLIC <span>RIVALS</span></h1><p>You're heading to a public battle rivals match. Pick a Kishin, invite a hunter, and settle it in the arena.</p><div class="rivals-hero-glow"></div></div>
+ <div id="rivals-entry" class="rivals-panel"><div class="rivals-action-grid"><button id="rivals-create" class="rivals-action primary"><b>CREATE ROOM</b><small>GENERATE A PRIVATE ROOM CODE</small></button><div class="rivals-join"><label for="rivals-code">ROOM CODE</label><input id="rivals-code" maxlength="8" placeholder="ENTER CODE"><button id="rivals-join-btn" class="rivals-action"><b>JOIN ROOM</b><small>ENTER A FRIEND'S CODE</small></button></div></div></div>
+ <div id="rivals-waiting" class="rivals-panel hidden">
+  <div id="tades-lobby-banner" class="tades-lobby-banner hidden"><div><p class="section-kicker">TADES' PRIVATE ARENA // VISITOR ACCESS</p><h2>THE KISHIN SELECTION</h2><p>Choose your fighter beneath the Ashen Moon.</p></div><button id="tades-music-toggle" class="tades-music-toggle" type="button" aria-pressed="false">♪ PLAY TADES THEME</button></div>
+  <div class="rivals-room-head"><div><p class="section-kicker">YOUR ROOM CODE</p><strong id="rivals-room-code">--------</strong></div><button id="rivals-copy-code" class="text-button">COPY CODE</button></div><p id="rivals-status">Waiting for another hunter...</p><div id="rivals-player-list" class="rivals-player-list"></div><h2 id="rivals-pick-heading">CHOOSE YOUR FIGHTER</h2><p id="rivals-pick-intro" class="rivals-muted">Choose a Kishin you own, or fight as the default Hunter. Rivals lets you use any configured skill owned by your account.</p><div id="rivals-kishin-grid" class="rivals-kishin-grid"></div><button id="rivals-ready" class="menu-button primary" disabled>LOCK IN FIGHTER ↗</button>
+ </div>
+ <div id="rivals-battle" class="rivals-battle-view hidden">
+  <div class="battle-heading"><div><div class="section-kicker"><span class="tiny-diamond"></span> PUBLIC RIVALS // LIVE MATCH</div><h2>HUNTER DUEL</h2></div><div class="battle-tag">ROOM <span id="rivals-room-label">------</span></div></div>
+  <div class="boss-panel rivals-duel-panel"><div class="boss-panel-grid"></div><div class="rivals-duel-grid">
+   <article id="rivals-self-card" class="rivals-fighter"><div class="rivals-fighter-art"><img id="rivals-self-image" class="character-art" alt=""></div><div class="rivals-fighter-info"><div class="info-kicker">YOUR HUNTER</div><h2 id="rivals-self-name">YOU</h2><p id="rivals-self-kishin"></p><div class="hp-title"><span>VITALITY</span><span id="rivals-self-hp-label">0 HP</span></div><div class="hp-track boss-track"><div id="rivals-self-hp" class="hp-fill boss-fill"></div></div></div></article>
+   <div class="rivals-vs-mark">VS</div>
+   <article id="rivals-opponent-card" class="rivals-fighter"><div class="rivals-fighter-art"><img id="rivals-opponent-image" class="character-art" alt=""></div><div class="rivals-fighter-info"><div class="info-kicker">OPPOSING HUNTER</div><h2 id="rivals-opponent-name">RIVAL</h2><p id="rivals-opponent-kishin"></p><div class="hp-title"><span>VITALITY</span><span id="rivals-opponent-hp-label">0 HP</span></div><div class="hp-track boss-track"><div id="rivals-opponent-hp" class="hp-fill boss-fill"></div></div></div></article>
+  </div></div>
+  <div class="combat-grid"><section class="combat-main"><div class="panel-heading"><span class="tiny-diamond"></span><span>COMBAT LOG</span><span class="panel-line"></span><span class="live-pill">LIVE</span></div><div class="battle-log" aria-live="polite"><span class="log-marker">›</span><p id="rivals-battle-status">MATCH READY</p></div><div class="panel-heading attack-heading"><span class="tiny-diamond red-diamond"></span><span>OWNED MOVES // ATTACKS + HEALS</span><span class="panel-line"></span></div><div id="rivals-attack-buttons" class="attack-grid rivals-attack-grid"></div></section>
+   <aside class="player-panel"><div class="player-emblem">✧</div><div class="section-kicker">MATCH STATUS</div><h3 id="rivals-turn-title">WAITING</h3><div class="player-status-row"><span class="player-status-dot"></span><span id="rivals-turn-status">MATCH READY</span></div><div class="player-divider"></div><div class="player-stat"><span>YOU</span><strong id="rivals-self-status">—</strong></div><div class="player-stat"><span>OPPONENT</span><strong id="rivals-opponent-status">—</strong></div><button id="rivals-leave" class="text-button">LEAVE MATCH</button></aside>
+  </div>
+ </div>
+ <div class="sub-actions"><button id="rivals-back" class="text-button">← BACK TO LOBBY</button></div>
+</section>
+
+<!-- SETTINGS -->
+<section id="settings-screen" class="portal-subscreen hidden"><div class="subscreen-card settings-card"><p class="section-kicker">PLAY SETTINGS</p><h1>MAKE THE HUNT YOURS.</h1><div class="version-setting"><div><strong>GAME VERSION</strong><small>Switch between the original and the new UI.</small></div><div class="version-setting-options"><button id="version-setting-og" type="button" data-version="og">OG</button><button id="version-setting-new" type="button" data-version="new">NEW</button></div></div><label class="toggle-row"><span>SCREEN EFFECTS <small>Keep the flashes and impact effects.</small></span><input type="checkbox" id="setting-effects" checked><i></i></label><label class="toggle-row"><span>BOSS MUSIC <small>Theme music and merchant ambience.</small></span><input type="checkbox" id="setting-music" checked><i></i></label><label class="toggle-row"><span>REDUCED MOTION <small>Soften shakes and aggressive animations.</small></span><input type="checkbox" id="setting-motion"><i></i></label><div class="sub-actions"><button class="text-button" id="settings-save">SAVE SETTINGS</button><button class="text-button" data-screen="start-screen">← BACK</button></div></div></section>
+
+<!-- CREDITS -->
+<section id="credits-screen" class="portal-subscreen hidden"><div class="subscreen-card credits-card"><p class="section-kicker">CREDITS</p><h1>THE PEOPLE BEHIND THE HUNT</h1><div class="credit-block"><strong>Owner: UNIX!</strong><span>Coworkers / artist</span><p>Waver_cakes<br>PlazaArts<br>Gain_zero</p></div><div class="credit-rule"></div><p class="credit-small">YEN! BOSS WORLD // BATTLE, MERCHANTS &amp; BAD DECISIONS.</p><button class="text-button" data-screen="start-screen">← BACK</button></div></section>
+
+<!-- BATTLE -->
+<section id="battle-screen" class="battle-screen hidden">
+  <div class="battle-heading"><div><div class="section-kicker"><span class="tiny-diamond"></span> HOSTILE ENTITY DETECTED</div><h2 id="battle-title">THE KING HAS AWAKENED</h2></div><div class="battle-tag">BOSS FIGHT <span>///</span> LIVE</div></div>
+  <div class="boss-panel"><div class="boss-panel-grid"></div><div class="boss-art-wrap"><div id="boss-aura" class="boss-aura"></div><img id="battle-boss" class="character-art battle-art" src="assets/korthas-fight.png" alt="Boss battle stance"><div class="boss-sigil">✦</div></div><div class="boss-info"><div class="boss-name-line"><div><span class="info-kicker" id="boss-kicker">THE OATHBOUND</span><h2 id="boss-name">KORTHAS</h2></div><span class="boss-level" id="boss-level">56 ★</span></div><div class="hp-title"><span>VITALITY</span><span id="boss-hp-text">700,000 / 700,000</span></div><div class="hp-track boss-track"><div id="boss-shield-fill" class="hp-fill shield-fill"></div><div id="boss-hp-fill" class="hp-fill boss-fill"></div><div class="hp-shine"></div></div><div class="hp-meta"><span id="boss-hp-label">ANCIENT SOUL SIGNATURE</span><span id="boss-hp-percent">100%</span></div><div class="boss-status"><span class="status-dot"></span><span id="boss-status-text">DORMANT POWER AWAKENED</span></div></div></div>
+  <div class="combat-grid"><section class="combat-main"><div class="panel-heading"><span class="tiny-diamond"></span><span>COMBAT LOG</span><span class="panel-line"></span><span class="live-pill">LIVE</span></div><div class="battle-log" aria-live="polite"><span class="log-marker">›</span><p id="battle-message">Korthas watches you in silence.</p></div><div class="panel-heading attack-heading"><span class="tiny-diamond red-diamond"></span><span>CHOOSE YOUR ATTACK</span><span class="panel-line"></span><span id="attack-count" class="attack-count">08 AVAILABLE</span></div><div id="attack-grid" class="attack-grid"></div></section><aside class="player-panel"><div class="player-emblem">✧</div><div class="section-kicker">PLAYER STATUS</div><h3>YOUR SOUL</h3><div class="player-hp-numbers"><strong id="player-hp-text">180,000</strong><span>/ <span id="player-hp-max-text">180,000 HP</span></span></div><div class="hp-track player-track"><div id="player-hp-fill" class="hp-fill player-fill"></div></div><div class="player-status-row"><span class="player-status-dot"></span><span id="player-status-text">STILL STANDING</span></div><div class="player-divider"></div><div class="player-stat"><span>DOX</span><strong id="battle-dox">500,000</strong></div><div class="player-stat"><span>ATTACKS REMAINING</span><strong id="player-attacks-remain">08</strong></div><div class="player-stat"><span>ENCOUNTER</span><strong id="encounter-count">01</strong></div><div class="player-warning">Every boss is different. Watch the combat log.</div></aside></div>
+  <div class="battle-bottom"><button class="text-button" id="leave-battle">← RETURN TO LOBBY</button></div>
+</section>
+
+<section id="gameover-screen" class="full-overlay hidden"><div class="overlay-emblem">✕</div><p class="section-kicker">SIGNAL LOST // SOUL DEPLETED</p><h1 class="game-over-title">GAME OVER</h1><p id="gameover-copy" class="overlay-copy">The boss has won. Will you face it again?</p><div class="choice-row overlay-choices"><button id="retry-yes" class="choice-button choice-yes"><span>YES, AGAIN</span><span class="button-arrow">↗</span></button><button id="retry-no" class="choice-button choice-no"><span>NO, I'M DONE</span><span class="button-arrow">↗</span></button></div></section>
+<section id="confirm-screen" class="full-overlay hidden"><div class="confirm-card"><p class="section-kicker">ENCOUNTER REQUEST</p><h1 id="confirm-title">ARE YOU SURE?</h1><p id="confirm-copy">Are you sure you want to fight Korthas?</p><div class="choice-row"><button id="confirm-yes" class="choice-button choice-yes"><span>YES</span><span>↗</span></button><button id="confirm-no" class="choice-button choice-no"><span>NO</span><span>×</span></button></div></div></section>
+<section id="static-screen" class="full-overlay static-screen hidden"><div class="static-noise"></div><p class="section-kicker">UNAUTHORIZED PRESENCE</p><h1>GET OUT.</h1><p class="static-subtitle">CONNECTION TERMINATED</p></section>
+<footer class="site-footer"><span>© YEN! // BOSS WORLD</span><span>EARN. FIGHT. BUY SOMETHING STUPID. <i>✦</i></span></footer>
+</main>
+<audio id="boss-music" src="assets/korthas-theme.mp3" loop preload="auto"></audio>
+<audio id="tades-lobby-music" src="assets/tades_lobby_music.mp4" loop preload="none"></audio>
+<audio id="click-sound" src="assets/ClickSound.wav" preload="auto"></audio>
+<audio id="notification-sound" src="assets/Notification.wav" preload="auto"></audio>
+<script src="skills/king-hell.js?v=20261114-kinghell1" defer></script><script src="skills/oculumbra.js?v=20261115-oculumbra1" defer></script>
+<script src="accounts.js?v=20261115-oculumbra1"></script>
+<script src="skills/registry.js?v=20261112-rivals3"></script>
+<script src="skills/win-can-make-sword.js?v=20261022-skills1"></script>
+<script src="skills/trident-of-co-op.js?v=20261112-rivals3"></script>
+<script src="bosses/merchant.js?v=20261114-merchant-swords1"></script>
+<script src="bosses/helmet.js?v=20261127-gauntlet1"></script>
+<script src="bosses/korthas.js?v=20261022-skills1"></script>
+<script src="bosses/argus.js?v=20261022-skills1"></script>
+<script src="bosses/azael.js?v=20261022-skills1"></script>
+<script src="bosses/malakor.js?v=20261022-skills1"></script>
+<script src="bosses/aethelgard.js?v=20261022-skills1"></script>
+<script src="bosses/amias.js?v=20261022-skills1"></script>
+<script src="bosses/nebula.js?v=20261022-skills1"></script>
+<script src="bosses/sea-predator.js?v=20261022-skills1"></script>
+<script src="bosses/henmercy.js?v=20261113-suntour1"></script>
+<script src="bosses/starlylands.js?v=20261113-starlyboss1"></script>
+<script src="bosses/angelic-horror.js?v=20261023-vase1"></script>
+<script src="bosses/souls-gate.js?v=20261023-vase1"></script>
+<script src="bosses/vase-gate-event.js?v=20261023-vase1"></script>
+<script src="bosses/vaelor.js?v=20261127-gauntlet1"></script>
+<script src="bosses/draven-alucard.js?v=20261127-gauntlet1"></script>
+<script src="bosses/aurelius.js?v=20261127-gauntlet1"></script>
+<script src="skills/deathsringer.js?v=20261112-special4"></script>
+<script src="skills/auralis-nyxara.js?v=20261112-rivals3"></script>
+<script src="skills/fallen-samurai.js?v=20261028-helmet1"></script>
+<script src="skills/xenith-01.js?v=20261112-rivals4"></script>
+<script src="skills/lord-zephyrus.js?v=20261028-helmet1"></script>
+<script src="skills/k-z-x.js?v=20261112-rivals4"></script>
+<script src="skills/jorkaprime.js?v=20261104-jorka1"></script>
+<script src="skills/japanhunter.js?v=20261112-japanhunter1"></script>
+<script src="skills/henmercy.js?v=20261112-henmercy1"></script>
+<script src="skills/starlylands.js?v=20261112-starly1"></script>
+<script src="skills/sea-predator-kishin.js?v=20261113-sea-kishin2"></script>
+<script src="skills/creation-of-suntour.js?v=20261113-suntour1"></script>
+<script src="skills/unconscious-singer.js?v=20261113-unconscioussinger1"></script>
+<script src="skills/no-saki.js?v=20261112-special3"></script>
+<script src="skills/perfect-parry.js?v=20261024-special2"></script>
+<script src="skills/vaelor-kishin.js?v=20261127-gauntlet1"></script>
+<script src="skills/draven-kishin.js?v=20261127-gauntlet1"></script>
+<script src="skills/aurelius-kishin.js?v=20261127-gauntlet1"></script>
+<script src="script.js?v=20261127-gauntlet1"></script>
+<script src="/socket.io/socket.io.js"></script>
+<script src="public-rivals.js?v=20261115-oculumbra1"></script>
+<script src="accounts.js?v=20261115-oculumbra1"></script><script src="skills/registry.js?v=20261112-rivals3"></script><script src="skills/win-can-make-sword.js?v=20261022-skills1"></script><script src="skills/trident-of-co-op.js?v=20261112-rivals3"></script><script src="bosses/merchant.js?v=20261114-merchant-swords1"></script><script src="bosses/helmet.js?v=20261115-oculumbra1"></script><script src="bosses/korthas.js?v=20261022-skills1"></script><script src="bosses/argus.js?v=20261022-skills1"></script><script src="bosses/azael.js?v=20261022-skills1"></script><script src="bosses/malakor.js?v=20261022-skills1"></script><script src="bosses/aethelgard.js?v=20261022-skills1"></script><script src="bosses/amias.js?v=20261022-skills1"></script><script src="bosses/nebula.js?v=20261022-skills1"></script><script src="bosses/sea-predator.js?v=20261022-skills1"></script><script src="bosses/henmercy.js?v=20261113-suntour1"></script><script src="bosses/starlylands.js?v=20261113-starlyboss1"></script><script src="bosses/angelic-horror.js?v=20261023-vase1"></script><script src="bosses/souls-gate.js?v=20261023-vase1"></script><script src="bosses/vase-gate-event.js?v=20261023-vase1"></script><script src="skills/deathsringer.js?v=20261112-special4"></script><script src="skills/auralis-nyxara.js?v=20261112-rivals3"></script><script src="skills/fallen-samurai.js?v=20261028-helmet1"></script><script src="skills/xenith-01.js?v=20261112-rivals4"></script><script src="skills/lord-zephyrus.js?v=20261028-helmet1"></script><script src="skills/k-z-x.js?v=20261112-rivals4"></script><script src="skills/jorkaprime.js?v=20261104-jorka1"></script><script src="skills/japanhunter.js?v=20261112-japanhunter1"></script><script src="skills/henmercy.js?v=20261112-henmercy1"></script><script src="skills/starlylands.js?v=20261112-starly1"></script><script src="skills/sea-predator-kishin.js?v=20261113-sea-kishin2"></script><script src="skills/creation-of-suntour.js?v=20261113-suntour1"></script><script src="skills/unconscious-singer.js?v=20261113-unconscioussinger1"></script><script src="skills/no-saki.js?v=20261112-special3"></script><script src="skills/perfect-parry.js?v=20261024-special2"></script><script src="script.js?v=20261115-oculumbra1"></script><script src="/socket.io/socket.io.js"></script><script src="public-rivals.js?v=20261115-oculumbra1"></script>
+</body></html>
