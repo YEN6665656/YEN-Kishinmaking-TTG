@@ -35,7 +35,7 @@ function loadBattleSkills(){
  const window={};
  const sandbox={window};
  const html=fs.readFileSync(path.join(ROOT,'index.html'),'utf8');
- const skillFiles=[...html.matchAll(/<script\s+src="(skills\/[^"?]+\.js)(?:\?[^"]*)?"/g)].map(match=>match[1]);
+ const skillFiles=[...new Set([...html.matchAll(/<script\s+src="(skills\/[^"?]+\.js)(?:\?[^"]*)?"/g)].map(match=>match[1]))];
  const registry='skills/registry.js';
  vm.runInNewContext(fs.readFileSync(path.join(ROOT,'bosses/merchant.js'),'utf8'),sandbox,{timeout:1000});
  vm.runInNewContext(fs.readFileSync(path.join(ROOT,registry),'utf8'),sandbox,{timeout:1000});

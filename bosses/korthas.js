@@ -20,7 +20,7 @@ window.YEN_BOSSES.korthas = {
   cardImage: "assets/korthas-idle.png",
   idle: "assets/korthas-idle.png",
   fight: "assets/korthas-fight.png",
-  defeat: "assets/korthas-defeat-fixed.png",
+  defeatImage: "assets/korthas-defeat-fixed.png",
   stageTwo: "assets/korthas-stage2.png",
   attackImage: "assets/korthas-attack.png",
   music: "assets/korthas-theme.mp3",
@@ -43,7 +43,7 @@ window.YEN_BOSSES.korthas = {
   intro: ["....","I see. You think you have what it takes.","Have it you're way, dumb ass."],
   phaseTwo: ["Heh..","I guess this is it..","You fucking.","BASTARD!!!!!!"],
   phaseFinal: "WE'RE FIGHTING FOR REAAALLLL, THIS TIME!",
-  defeat: [".....","You... did it..."],
+  defeatLines: [".....","You... did it..."],
 
   empress: {
     name: "EMPRESS",
@@ -80,7 +80,7 @@ window.YEN_BOSSES.korthas = {
       ctx.state.phaseTwo = true;
       ctx.setPhase("PHASE TWO // NO MORE MERCY");
       ctx.setStatus("LIMITERS DESTROYED");
-      ctx.setCharacter(ctx.boss.defeat);
+      ctx.setCharacter(ctx.boss.defeatImage);
 
       for (const line of ctx.boss.phaseTwo) {
         ctx.setMessage(line);
@@ -154,13 +154,13 @@ window.YEN_BOSSES.korthas = {
     async onDefeat(ctx) {
       ctx.bossAttackEnabled(false);
       ctx.state.finishShown = true;
-      ctx.setCharacter(ctx.boss.defeat);
+      ctx.setCharacter(ctx.boss.defeatImage);
       ctx.setPhase("KORTHAS DEFEATED // FINISH HIM");
       ctx.setStatus("DEFEATED // BARELY BREATHING");
       ctx.showFlash();
       ctx.shake();
 
-      for (const line of ctx.boss.defeat) {
+      for (const line of ctx.boss.defeatLines) {
         ctx.setMessage(line);
         ctx.addMessageClass("defeat-text");
         await ctx.wait(line === "....." ? 850 : 1300);
