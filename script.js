@@ -347,7 +347,7 @@ async function registerOrLogin() {
   account = {
     username: String(found.username),
     dox: toDox(found.dox),
-    defeated: {},
+    defeated: found.defeated && typeof found.defeated === "object" ? { ...found.defeated } : {},
     ownedSkills: Array.isArray(found.ownedSkills) ? found.ownedSkills.map(String) : [],
     attacks: Array.isArray(found.attacks) ? found.attacks.map((a,i) => ({
       id: String(a.id || `custom-${i}`),

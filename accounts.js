@@ -10,6 +10,7 @@ Available fields:
   username       login name
   password       login password
   dox            starting DOX (number OR quoted number for huge values)
+  defeated       defeated boss IDs mapped to defeat counts
   ownedSkills   Skill IDs OR exact skill names from the 8,000-skill vault
   attacks       Extra attack buttons unique to this account
   potions       Starting healing-potion counts
@@ -43,6 +44,7 @@ window.YEN_ACCOUNTS = [
     username: "Solstice",
     password: "666",
    dox: "2097910000000",
+    defeated: { vaelor: 1 },
     ownedSkills: ["win-can-make-sword","auralis-nyxara","fallen-samurai-90k", "lord-zephyrus-ivory-overlord","sea-predator-kishin"],
     attacks: [],
     potions: {
@@ -55,6 +57,7 @@ window.YEN_ACCOUNTS = [
     username: "A-SHEN-TADES",
     password: "+",
     dox: "99999999999999999999999999999999999999999999999999999999999999999999999999999999",
+    defeated: { vaelor: 1, "draven-alucard": 1 },
     ownedSkills: ["win-can-make-sword", "trident-of-co-op","deathsringer","no-saki","perfect-parry","","k-z-x","jorkaprime","auralis-nyxara","fallen-samurai-90k","xenith-01-world-weaver","lord-zephyrus-ivory-overlord","japanhunter","henmercy","henmercy-mercy","henmercy-cards-wish","henmercy-nornos-mask","henmercy-hell-arrived","starlylands","starly-hearts-of-fallen","starly-judge-stars-of-fallen","starly-mercy","starly-comet-of-last-light","starly-blue-star-deluge","starly-astral-collapse","starly-fallen-constellation","starly-event-horizon","unconscious-singer","singer-guitar-strings","singer-feedback-howl","singer-dissonant-drop","singer-bone-rattle","singer-stolen-tempo","singer-phantom-note","singer-requiem-loop","singer-curtain-call","creation-of-suntour","suntour-creation-trial","king-and-hell","oculumbra"],
     attacks: [
   {
