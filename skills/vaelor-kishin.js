@@ -8,7 +8,7 @@ const VAELOR_KISHIN_SKILLS=[
 window.YEN_SHOW_VAELOR_VFX=(message,kind="strike")=>{
   const overlay=document.createElement("div");
   overlay.className=`vaelor-vfx vaelor-${kind}`;
-  overlay.innerHTML='<div class="vaelor-rune">✦</div><div class="vaelor-plate"></div><strong></strong>';
+  overlay.innerHTML='<div class="vaelor-ground"></div><div class="vaelor-shards"><i></i><i></i><i></i><i></i></div><div class="vaelor-plate"><i></i></div><div class="vaelor-rune">V</div><div class="vaelor-impact"></div><strong></strong>';
   overlay.querySelector("strong").textContent=message;
   document.body.appendChild(overlay);
   window.setTimeout(()=>overlay.remove(),1700);

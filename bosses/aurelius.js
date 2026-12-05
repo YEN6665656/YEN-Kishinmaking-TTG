@@ -30,7 +30,7 @@ window.YEN_BOSSES.aurelius={
     lotusJudgment:{name:"LOTUS JUDGMENT",damage:[48000,58000]}
   },
   hooks:{
-    ignoresBossTurnSkip:true,
+    ignoresBossTurnSkip(ctx){return ctx.state.stage===4;},
     createState(){return {
       stage:1,petals:9,petalHP:25000000000,attackTax:true,
       attacksRemaining:null,scrambleTurns:0,scrambledNames:[],
@@ -94,8 +94,9 @@ window.YEN_BOSSES.aurelius={
       return true;
     },
     async afterPlayerHit(ctx,attack){
+      const tempestActive=ctx.state.stage===2;
       this.advanceStage(ctx);
-      if(ctx.state.stage>=2&&ctx.lastPlayerDamage>10000000000){
+      if(tempestActive&&ctx.lastPlayerDamage>10000000000){
         this.scrambleCards(ctx);
       }
       const requiredRarityCards=new Set(["trident-of-co-op","deathsringer","auralis-nyxara"]);
@@ -224,7 +225,8 @@ window.YEN_BOSSES.aurelius={
       }else{
         const move=ctx.pick(Object.values(ctx.boss.attacks));
         const base=ctx.randomInt(...move.damage);
-        const damage=Math.round(base*ctx.gauntletSoulDamageMultiplier);
+        const stageMultiplier=1+Math.max(0,ctx.state.stage-1)*.15;
+        const damage=Math.round(base*stageMultiplier*ctx.gauntletSoulDamageMultiplier);
         const dealt=Math.min(ctx.playerHP,damage);
         window.YEN_SHOW_AURELIUS_VFX?.(move.name,"strike");
         ctx.damagePlayer(dealt);

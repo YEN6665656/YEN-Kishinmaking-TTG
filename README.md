@@ -55,9 +55,9 @@ The three gauntlet bosses unlock in order: Vaelor, Draven Alucard, then Aurelius
 
 - Vaelor has five 1,000,000-HP overkill-proof plates over 5,000,000 HP. Each plate raises his attack damage by 35% and adds a lasting 10% Soul-damage penalty for the rest of the gauntlet.
 - Draven has three 50,000,000-HP barriers over 750,000,000 HP. He heals from damage dealt to the player, chains three attack cards every other turn, and unleashes five extra attacks whenever a barrier breaks.
-- Aurelius has 999,999,999,999 HP and five stages, nine 25,000,000,000-HP petals, attack-card taxation, card scrambling/deletion, Paralyze, Soul Crush, Chain Lightning, regeneration, and a 179,999-damage final Judgment.
+- Aurelius has 999,999,999,999 HP and five stages, nine 25,000,000,000-HP petals, attack-card taxation, two-turn card scrambling/deletion, Paralyze, Soul Crush, Chain Lightning (which bypasses PERFECT_PARRY only in Stage 4), regeneration, and a 179,999-damage final Judgment.
 
-Boss behavior lives in `bosses/vaelor.js`, `bosses/draven-alucard.js`, and `bosses/aurelius.js`. Their Helmet Kishin skills and full-screen VFX live in the matching `skills/*-kishin.js` files. The existing static account setup does not persist defeated-boss progress between sign-ins.
+Boss behavior lives in `bosses/vaelor.js`, `bosses/draven-alucard.js`, and `bosses/aurelius.js`. Their Helmet Kishin skills and distinct full-screen VFX live in the matching `skills/*-kishin.js` files. The existing static account setup does not persist defeated-boss progress between sign-ins.
 
 ## Azael
 

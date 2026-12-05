@@ -1048,7 +1048,11 @@ async function usePlayerAttack(attack) {
 
 async function bossTurn() {
   if (!bossAttackEnabled || playerHP<=0 || bossHP<=0) return;
-  if (Number(currentBossState.bossTurnSkip||0) > 0 && !currentBoss.hooks?.ignoresBossTurnSkip) {
+  const ignoresBossTurnSkip=currentBoss.hooks?.ignoresBossTurnSkip;
+  const skipIgnored=typeof ignoresBossTurnSkip==="function"
+    ? ignoresBossTurnSkip(ctxForBoss())
+    : Boolean(ignoresBossTurnSkip);
+  if (Number(currentBossState.bossTurnSkip||0) > 0 && !skipIgnored) {
     currentBossState.bossTurnSkip--;
     updateHP();
     setMessage(`PERFECT PARRY // ${currentBossState.bossTurnSkip} TURN${currentBossState.bossTurnSkip===1?"":"S"} REMAINING.`);

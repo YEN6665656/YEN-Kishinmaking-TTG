@@ -8,7 +8,7 @@ const AURELIUS_KISHIN_SKILLS=[
 window.YEN_SHOW_AURELIUS_VFX=(message,kind="strike")=>{
   const overlay=document.createElement("div");
   overlay.className=`aurelius-vfx aurelius-${kind}`;
-  overlay.innerHTML='<div class="aurelius-sun"></div><div class="aurelius-petals"></div><div class="aurelius-lightning"></div><strong></strong>';
+  overlay.innerHTML=`<div class="aurelius-wings"></div><div class="aurelius-sun"></div><div class="aurelius-petals">${Array.from({length:9},(_,index)=>`<i style="--angle:${index*40}deg"></i>`).join("")}</div><div class="aurelius-rings"></div><div class="aurelius-lightning"></div><strong></strong>`;
   overlay.querySelector("strong").textContent=message;
   document.body.appendChild(overlay);
   window.setTimeout(()=>overlay.remove(),2100);
