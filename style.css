@@ -1684,10 +1684,10 @@ body.azael-domain .status-dot{background:#ff4263;box-shadow:0 0 12px #ff4263}
 .aurelius-crush{background:linear-gradient(#000e,#000e),radial-gradient(ellipse at 50% 45%,#202e5b,#02030a 70%)}
 .aurelius-decree .aurelius-petals{animation:aureliusDecree .75s ease-out both}
 .aurelius-crush .aurelius-sun{filter:brightness(2);animation:aureliusCrush .8s ease-in both}
-.aurelius-scramble .aurelius-lightning,.aurelius-tax .aurelius-lightning{opacity:.9;animation:aureliusLightning .35s steps(2) infinite}
+.aurelius-scramble .aurelius-lightning-flash,.aurelius-tax .aurelius-lightning-flash{opacity:.9;animation:aureliusLightning .35s steps(2) infinite}
 .aurelius-nirvana .aurelius-sun{filter:hue-rotate(90deg) brightness(1.4)}
 .aurelius-halo .aurelius-petals i{filter:drop-shadow(0 0 30px #fff4a8);transform:translate(-50%,-50%) rotate(var(--angle)) translateY(-70%) scale(1.08)}
-.aurelius-tempest .aurelius-lightning{opacity:1;animation:aureliusLightning .2s steps(2) infinite}
+.aurelius-tempest .aurelius-lightning-flash{opacity:1;animation:aureliusLightning .2s steps(2) infinite}
 .aurelius-nirvana .aurelius-petals i{border-color:#fff1b1;box-shadow:0 0 50px #fff1b1,inset 0 0 24px #fff}
 @keyframes dravenSealPulse{to{filter:brightness(1.7);text-shadow:0 0 12px #ff416d}}
 @keyframes aureliusScramble{50%{transform:translateX(2px) skewX(2deg);filter:hue-rotate(55deg)}}
@@ -1710,5 +1710,104 @@ body.azael-domain .status-dot{background:#ff4263;box-shadow:0 0 12px #ff4263}
 @keyframes aureliusLightning{0%{opacity:0}20%{opacity:1}100%{opacity:0}}
 @keyframes aureliusDecree{to{transform:translate(-50%,-50%) rotate(200deg) scale(1.7);filter:brightness(2);opacity:0}}
 @keyframes aureliusCrush{to{transform:translate(-50%,-50%) scale(.05);filter:brightness(4);opacity:0}}
+@media(prefers-reduced-motion:reduce){.vaelor-vfx *,.draven-vfx *,.aurelius-vfx *,.attack-button.aurelius-scrambled{animation-duration:.01ms!important;animation-iteration-count:1!important}}
+.reduced-motion .vaelor-vfx *,.reduced-motion .draven-vfx *,.reduced-motion .aurelius-vfx *,.reduced-motion .attack-button.aurelius-scrambled{animation-duration:.01ms!important;animation-iteration-count:1!important}
+
+/* Gauntlet combat VFX // portrait-led attacks and tapered slash trails. */
+.vaelor-vfx,.draven-vfx,.aurelius-vfx{isolation:isolate;background:#07080ceF}
+.vaelor-vfx{background:radial-gradient(ellipse at 68% 50%,#77221466,transparent 36%),linear-gradient(110deg,#09070bf5,#1c090bf2 54%,#07080cf7)}
+.vaelor-forge-glow{position:absolute;inset:0;background:radial-gradient(ellipse at 69% 74%,#ff6a3266,transparent 35%);animation:gauntletGlow .8s ease-out both}
+.vaelor-embers{position:absolute;z-index:3;inset:0;background:radial-gradient(circle at 54% 37%,#fff5ce 0 2px,transparent 4px),radial-gradient(circle at 71% 64%,#ff8b4d 0 3px,transparent 6px),radial-gradient(circle at 83% 30%,#ffd1a0 0 2px,transparent 5px),radial-gradient(circle at 42% 76%,#ff4a30 0 3px,transparent 6px);filter:drop-shadow(0 0 12px #ff5b34);animation:gauntletEmbers .85s ease-out both}
+.vaelor-portrait{position:absolute;z-index:2;right:9%;bottom:-6%;width:min(42vw,480px);height:min(84vh,760px);object-fit:contain;filter:drop-shadow(0 0 25px #ff5935aa) drop-shadow(0 0 60px #9f211f66);animation:vaelorReveal .72s cubic-bezier(.15,.8,.2,1) both}
+.vaelor-slashes{position:absolute;z-index:3;inset:0;overflow:hidden}
+.vaelor-slashes i{position:absolute;left:-18%;top:50%;width:140%;height:clamp(7px,1.3vw,16px);background:linear-gradient(90deg,transparent 5%,#ff442d 34%,#fff5d6 51%,#ff8b55 68%,transparent 96%);box-shadow:0 0 12px #fff,0 0 38px #ff372c;clip-path:polygon(0 50%,40% 0,100% 47%,39% 100%);opacity:0;transform-origin:center}
+.vaelor-slashes i:nth-child(1){--slash-angle:-17deg;animation:vaelorSlash .5s .08s cubic-bezier(.18,.7,.25,1) both}
+.vaelor-slashes i:nth-child(2){--slash-angle:11deg;animation:vaelorSlash .52s .22s cubic-bezier(.18,.7,.25,1) both}
+.vaelor-slashes i:nth-child(3){--slash-angle:34deg;animation:vaelorSlash .55s .34s cubic-bezier(.18,.7,.25,1) both}
+.vaelor-impact-flash{position:absolute;z-index:4;left:62%;top:48%;width:clamp(10px,2vw,24px);height:min(80vh,800px);background:linear-gradient(90deg,transparent,#fff8d8 38%,#ff4a30 65%,transparent);box-shadow:0 0 25px #fff,0 0 80px #ff462d;transform:translate(-50%,-50%) rotate(18deg) scaleY(0);animation:vaelorImpact .62s .25s ease-out both}
+.vaelor-vfx strong{z-index:5;left:50%;right:auto;bottom:8%;width:min(88%,900px);transform:translateX(-50%);padding:12px 18px;background:#08080be8;border:1px solid #ff765b;color:#fff0e8;text-shadow:0 0 17px #ff503b;box-shadow:0 0 28px #ff3c3033}
+.vaelor-cleave .vaelor-slashes i{animation-duration:.7s}
+.vaelor-slam .vaelor-impact-flash{animation-duration:.42s;box-shadow:0 0 35px #fff,0 0 110px #ff462d}
+.vaelor-break .vaelor-portrait{animation:vaelorStagger .8s ease-in both}
+.vaelor-break .vaelor-slashes i{animation-duration:.8s}
+.vaelor-shatter .vaelor-impact-flash{height:110vh;width:clamp(14px,3vw,34px);animation:vaelorImpact .9s ease-out both}
+.vaelor-fortress .vaelor-portrait{filter:drop-shadow(0 0 35px #ffb657) drop-shadow(0 0 95px #ff321a);animation:vaelorReveal .9s cubic-bezier(.15,.8,.2,1) both}
+.vaelor-ironfall .vaelor-impact-flash{left:60%;height:100vh;width:clamp(16px,3vw,38px);animation:vaelorImpact .9s ease-out both}
+
+.draven-vfx{background:radial-gradient(ellipse at 33% 48%,#870a2855,transparent 44%),linear-gradient(100deg,#08070cf5,#1a0711f4 52%,#09060cfb)}
+.draven-bloodfall{background:repeating-linear-gradient(105deg,transparent 0 17%,#ff23441b 17.1% 17.35%,transparent 17.5% 29%);mask-image:linear-gradient(180deg,#000,transparent 85%);animation:dravenBloodfall .75s linear infinite}
+.draven-aura{position:absolute;inset:0;background:radial-gradient(ellipse at 34% 72%,#fc163c55,transparent 35%);animation:gauntletGlow .9s ease-out both}
+.draven-portrait{position:absolute;z-index:2;left:10%;bottom:-8%;width:min(36vw,410px);height:min(82vh,740px);object-fit:contain;filter:drop-shadow(0 0 25px #ec1745aa) drop-shadow(0 0 62px #9b092c77);animation:dravenReveal .75s cubic-bezier(.15,.8,.2,1) both}
+.draven-slashes{position:absolute;z-index:3;inset:0;overflow:hidden}
+.draven-slashes i{position:absolute;left:-20%;top:50%;width:145%;height:clamp(6px,1vw,13px);background:linear-gradient(90deg,transparent,#9d0827 23%,#ff3158 45%,#fff1f4 51%,#ff3158 58%,transparent 96%);box-shadow:0 0 13px #fff,0 0 40px #ff174d;clip-path:polygon(0 50%,43% 0,100% 48%,44% 100%);opacity:0}
+.draven-slashes i:nth-child(1){--draven-angle:15deg;animation:dravenSlash .53s .05s ease-out both}
+.draven-slashes i:nth-child(2){--draven-angle:-21deg;animation:dravenSlash .57s .19s ease-out both}
+.draven-slashes i:nth-child(3){--draven-angle:32deg;animation:dravenSlash .58s .3s ease-out both}
+.draven-slashes i:nth-child(4){--draven-angle:-7deg;animation:dravenSlash .62s .4s ease-out both}
+.draven-chain{opacity:.5;background:repeating-linear-gradient(28deg,transparent 0 25%,#ff315c44 25.1% 25.4%,transparent 25.6% 48%);animation:dravenChains .28s steps(2) infinite}
+.draven-vfx strong{z-index:5;left:50%;right:auto;bottom:8%;width:min(88%,900px);transform:translateX(-50%);padding:12px 18px;background:#08070bed;border:1px solid #ff5276;color:#ffe8ee;text-shadow:0 0 17px #ff315c;box-shadow:0 0 30px #f51a4b33}
+.draven-rend .draven-slashes i,.draven-sentence .draven-slashes i{animation-duration:.75s}
+.draven-slash .draven-slashes i:nth-child(odd){animation-duration:.48s}
+.draven-feast .draven-aura{background:radial-gradient(ellipse at 33% 60%,#ff183f99,transparent 45%);animation:dravenFeast .85s ease-in-out both}
+.draven-chains .draven-slashes i{animation:none}
+.draven-chains .draven-chain,.draven-barrier .draven-chain{opacity:.95;background:repeating-linear-gradient(28deg,transparent 0 19%,#ff315c88 19.1% 19.6%,transparent 19.8% 38%);animation:dravenChains .15s steps(2) infinite}
+.draven-apocalypse .draven-aura{background:radial-gradient(ellipse at 50% 50%,#fc163cbb,transparent 65%);animation:dravenFeast .7s ease-in-out both}
+.draven-apocalypse .draven-slashes i{height:clamp(12px,2vw,24px);animation-duration:.9s}
+.draven-hound .draven-portrait{animation:dravenLunge .72s cubic-bezier(.15,.8,.2,1) both}
+.draven-edict .draven-slashes i{height:clamp(10px,1.8vw,22px);filter:hue-rotate(-18deg)}
+
+.aurelius-vfx{background:radial-gradient(ellipse at 50% 48%,#5bcfff35,transparent 44%),linear-gradient(180deg,#030713f2,#111534f3 54%,#050711fa)}
+.aurelius-sky{position:absolute;inset:0;background:radial-gradient(ellipse at 50% 8%,#fff8c455,transparent 50%),linear-gradient(180deg,transparent 58%,#07081299);animation:aureliusSky 1.5s ease-out both}
+.aurelius-wings{z-index:1;left:50%;top:37%;width:min(100vw,1200px);height:min(61vh,600px);filter:drop-shadow(0 0 22px #8ceeff99);animation:aureliusWings 1.5s cubic-bezier(.15,.8,.2,1) both}
+.aurelius-wings::before,.aurelius-wings::after{top:12%;height:78%;background:repeating-linear-gradient(166deg,transparent 0 10%,#fffbdc99 10.2% 10.8%,transparent 11% 18%),linear-gradient(145deg,#fff8dccc,#8cecff88 45%,#4338a633);filter:drop-shadow(0 0 15px #8ceeff)}
+.aurelius-portrait{position:absolute;z-index:2;left:50%;top:45%;width:min(47vw,510px);height:min(78vh,760px);object-fit:contain;transform:translate(-50%,-50%);filter:drop-shadow(0 0 24px #fff4bbaa) drop-shadow(0 0 70px #49c9ff99);animation:aureliusReveal 1.2s cubic-bezier(.15,.8,.2,1) both}
+.aurelius-halo{position:absolute;z-index:1;left:50%;top:34%;width:min(38vw,390px);aspect-ratio:1;border:2px solid #fff3c1;border-radius:50%;box-shadow:0 0 15px #fff4c1,inset 0 0 22px #78e5ff66,0 0 95px #60d9ff66;transform:translate(-50%,-50%);animation:aureliusHalo 1.3s ease-out both}
+.aurelius-halo::before,.aurelius-halo::after{content:"";position:absolute;inset:7%;border:1px solid #a8f4ff99;border-radius:50%;transform:rotateX(67deg);box-shadow:0 0 25px #85efff66}
+.aurelius-halo::after{inset:-9%;transform:rotateX(72deg) rotateZ(37deg);border-color:#fff0b977}
+.aurelius-petals{z-index:3;left:50%;top:43%;width:min(78vw,850px);filter:drop-shadow(0 0 16px #a5efff)}
+.aurelius-petals i{width:9%;height:29%;border:1px solid #fff9d5;border-radius:90% 8% 75% 14%;background:linear-gradient(165deg,#fff 3%,#fff0b4 21%,#a7f2ff 55%,#6b83ee 83%,#fff);box-shadow:inset 0 0 17px #fff,0 0 20px #7cecff;transform:translate(-50%,-50%) rotate(var(--angle)) translateY(-115%);animation:aureliusPetalDrift 1.5s ease-in-out both}
+.aurelius-petals i:nth-child(even){animation-delay:.08s;filter:hue-rotate(25deg)}
+.aurelius-slashes{position:absolute;z-index:4;inset:0;overflow:hidden}
+.aurelius-slashes i{position:absolute;left:-22%;top:50%;width:150%;height:clamp(6px,.9vw,13px);background:linear-gradient(90deg,transparent 3%,#8cecff 35%,#fff 49%,#fff5bd 52%,#96eaff 66%,transparent 96%);box-shadow:0 0 16px #fff,0 0 48px #6cdfff;clip-path:polygon(0 50%,42% 0,100% 48%,41% 100%);opacity:0}
+.aurelius-slashes i:nth-child(1){--divine-angle:-23deg;animation:aureliusSlash .64s .05s cubic-bezier(.15,.8,.2,1) both}
+.aurelius-slashes i:nth-child(2){--divine-angle:14deg;animation:aureliusSlash .7s .2s cubic-bezier(.15,.8,.2,1) both}
+.aurelius-slashes i:nth-child(3){--divine-angle:38deg;animation:aureliusSlash .76s .32s cubic-bezier(.15,.8,.2,1) both}
+.aurelius-lightning-flash{position:absolute;z-index:4;inset:0;background:linear-gradient(112deg,transparent 42%,#c9ffff 48%,#fff 49%,#65dfff 51%,transparent 58%),linear-gradient(68deg,transparent 22%,#8aefff 24%,#fff 25%,transparent 27%),linear-gradient(151deg,transparent 72%,#dffcff 74%,#fff 75%,transparent 77%);filter:drop-shadow(0 0 15px #fff);animation:aureliusLightning .6s ease-out both}
+.aurelius-vfx strong{z-index:6;left:50%;right:auto;bottom:7%;width:min(88%,1050px);transform:translateX(-50%);padding:15px 20px;background:#060917eF;border:1px solid #a3edff;color:#fff;text-shadow:0 0 18px #76e4ff,0 0 35px #fff;box-shadow:0 0 42px #58cfff44;font-size:clamp(12px,2.1vw,22px);letter-spacing:.14em}
+.aurelius-strike .aurelius-slashes i{animation-duration:.82s}
+.aurelius-halo .aurelius-petals i{animation-duration:2s}
+.aurelius-tempest .aurelius-lightning-flash,.aurelius-bolt .aurelius-lightning-flash{animation:aureliusLightning .2s steps(2) infinite}
+.aurelius-decree .aurelius-halo{animation:aureliusHaloBreak .8s ease-in both}
+.aurelius-decree .aurelius-petals i{animation:aureliusPetalStorm .8s ease-in both}
+.aurelius-crush{background:radial-gradient(ellipse at 50% 48%,#1d2b59,#02030afc 78%)}
+.aurelius-crush .aurelius-portrait{filter:brightness(1.7) drop-shadow(0 0 50px #80cfff);animation:aureliusCrushPortrait .9s ease-in both}
+.aurelius-paralyze .aurelius-slashes i{animation:none}
+.aurelius-nirvana .aurelius-sky{background:radial-gradient(ellipse at 50% 45%,#fff9d9aa,#7c4cff66 27%,#060814fa 75%);animation:aureliusNirvana 1.8s ease-out both}
+.aurelius-nirvana .aurelius-halo{width:min(90vw,1000px);border-color:#fff0ad;box-shadow:0 0 60px #fff1b1,0 0 200px #70dcff;animation:aureliusHalo 1.8s ease-out both}
+.aurelius-nirvana .aurelius-portrait{height:min(88vh,860px);filter:drop-shadow(0 0 40px #fff4bbaa) drop-shadow(0 0 120px #65dfff);animation:aureliusReveal 1.6s cubic-bezier(.15,.8,.2,1) both}
+.aurelius-last-stand .aurelius-slashes i,.aurelius-judgment .aurelius-slashes i{height:clamp(14px,2vw,28px);animation-duration:1s}
+.aurelius-last-stand .aurelius-sky,.aurelius-judgment .aurelius-sky{background:radial-gradient(ellipse at 50% 50%,#fff 0,#fff4b9aa 10%,#fff0 50%);animation:aureliusJudgment .8s ease-out both}
+.aurelius-regeneration .aurelius-petals i,.aurelius-suppressed .aurelius-halo{animation:aureliusPetalDrift 1s ease-in-out both}
+.aurelius-suppressed .aurelius-halo{border-color:#fff;box-shadow:0 0 12px #fff,inset 0 0 18px #fff}
+@keyframes vaelorReveal{from{transform:translateX(5vw) translateY(3vh) scale(.8);opacity:0}to{transform:translate(0) scale(1);opacity:1}}
+@keyframes vaelorSlash{0%{opacity:0;transform:translateY(-50%) rotate(var(--slash-angle)) translateX(-24%) scaleX(.05)}22%{opacity:1}100%{opacity:0;transform:translateY(-50%) rotate(var(--slash-angle)) translateX(13%) scaleX(1)}}
+@keyframes vaelorImpact{0%{opacity:0;transform:translate(-50%,-50%) rotate(18deg) scaleY(.02)}24%{opacity:1}100%{opacity:0;transform:translate(-50%,-50%) rotate(18deg) scaleY(1.25)}}
+@keyframes vaelorStagger{to{transform:translateX(9vw) scale(.92);filter:brightness(2);opacity:.2}}
+@keyframes gauntletEmbers{0%{opacity:0;transform:translateY(12vh) scale(.7)}25%{opacity:1}100%{opacity:0;transform:translateY(-8vh) scale(1.3)}}
+@keyframes dravenReveal{from{transform:translate(-5vw,4vh) scale(.82);opacity:0}to{transform:translate(0) scale(1);opacity:1}}
+@keyframes dravenSlash{0%{opacity:0;transform:translateY(-50%) rotate(var(--draven-angle)) translateX(25%) scaleX(.05)}22%{opacity:1}100%{opacity:0;transform:translateY(-50%) rotate(var(--draven-angle)) translateX(-15%) scaleX(1)}}
+@keyframes dravenFeast{0%{opacity:.35;transform:scale(.7)}45%{opacity:1;transform:scale(1.08)}100%{opacity:.25;transform:scale(.94)}}
+@keyframes dravenLunge{0%{transform:translate(-5vw,4vh) scale(.82);opacity:0}32%{transform:translate(10vw,-1vh) scale(1.08);opacity:1}100%{transform:translate(0) scale(1);opacity:1}}
+@keyframes aureliusReveal{from{transform:translate(-50%,-45%) scale(.75);opacity:0;filter:brightness(2.4) drop-shadow(0 0 80px #fff)}to{transform:translate(-50%,-50%) scale(1);opacity:1;filter:drop-shadow(0 0 24px #fff4bbaa) drop-shadow(0 0 70px #49c9ff99)}}
+@keyframes aureliusWings{from{transform:translate(-50%,-50%) scaleX(.2);opacity:0}to{transform:translate(-50%,-50%) scaleX(1);opacity:1}}
+@keyframes aureliusSky{0%{opacity:0}28%{opacity:1}100%{opacity:.75}}
+@keyframes aureliusHalo{0%{transform:translate(-50%,-50%) scale(.25) rotate(-35deg);opacity:0}40%{opacity:1}100%{transform:translate(-50%,-50%) scale(1) rotate(35deg);opacity:.82}}
+@keyframes aureliusPetalDrift{0%{transform:translate(-50%,-50%) rotate(var(--angle)) translateY(-80%) scale(.2);opacity:0}45%{opacity:1}100%{transform:translate(-50%,-50%) rotate(calc(var(--angle) + 32deg)) translateY(-115%) scale(1);opacity:.92}}
+@keyframes aureliusSlash{0%{opacity:0;transform:translateY(-50%) rotate(var(--divine-angle)) translateX(-18%) scaleX(.02)}18%{opacity:1}100%{opacity:0;transform:translateY(-50%) rotate(var(--divine-angle)) translateX(15%) scaleX(1)}}
+@keyframes aureliusHaloBreak{to{transform:translate(-50%,-50%) scale(1.7) rotate(90deg);opacity:0;filter:brightness(2)}}
+@keyframes aureliusPetalStorm{to{transform:translate(-50%,-50%) rotate(calc(var(--angle) + 100deg)) translateY(-185%) scale(.15);opacity:0}}
+@keyframes aureliusCrushPortrait{to{transform:translate(-50%,-48%) scale(1.22);filter:brightness(.5) drop-shadow(0 0 80px #54bfff)}}
+@keyframes aureliusNirvana{0%{opacity:.2;filter:brightness(3)}40%{opacity:1}100%{opacity:.85;filter:brightness(1.25)}}
+@keyframes aureliusJudgment{0%{opacity:0}20%{opacity:1}100%{opacity:0}}
 @media(prefers-reduced-motion:reduce){.vaelor-vfx *,.draven-vfx *,.aurelius-vfx *,.attack-button.aurelius-scrambled{animation-duration:.01ms!important;animation-iteration-count:1!important}}
 .reduced-motion .vaelor-vfx *,.reduced-motion .draven-vfx *,.reduced-motion .aurelius-vfx *,.reduced-motion .attack-button.aurelius-scrambled{animation-duration:.01ms!important;animation-iteration-count:1!important}

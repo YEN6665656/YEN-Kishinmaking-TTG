@@ -8,7 +8,7 @@ const DRAVEN_KISHIN_SKILLS=[
 window.YEN_SHOW_DRAVEN_VFX=(message,kind="strike")=>{
   const overlay=document.createElement("div");
   overlay.className=`draven-vfx draven-${kind}`;
-  overlay.innerHTML='<div class="draven-bloodfall"></div><div class="draven-moon"></div><div class="draven-beast"><i></i><i></i></div><div class="draven-slashes"></div><div class="draven-chain"></div><strong></strong>';
+  overlay.innerHTML='<div class="draven-bloodfall"></div><div class="draven-aura"></div><img class="draven-portrait" src="assets/Draven Alucard.png" alt=""><div class="draven-slashes"><i></i><i></i><i></i><i></i></div><div class="draven-chain"></div><strong></strong>';
   overlay.querySelector("strong").textContent=message;
   document.body.appendChild(overlay);
   window.setTimeout(()=>overlay.remove(),1800);
@@ -28,7 +28,7 @@ for(const skill of DRAVEN_KISHIN_SKILLS){
       ctx.playerHP+=healed;
       ctx.updateHP();
     }
-    window.YEN_SHOW_DRAVEN_VFX?.(`${skill.name.toUpperCase()} // ${skill.power.toLocaleString()} DAMAGE`,"skill");
+    window.YEN_SHOW_DRAVEN_VFX?.(`${skill.name.toUpperCase()} // ${skill.power.toLocaleString()} DAMAGE`,skill.kind);
     await new Promise(resolve=>window.setTimeout(resolve,800));
     return {
       damage:skill.power,

@@ -23,9 +23,9 @@ window.YEN_BOSSES.dravenAlucard={
     ["LAST WORD",12000,20000,["Your final word strikes the Inquisitor.","The blood-sealed barrier ripples."]]
   ],
   attacks:{
-    crimsonLash:{name:"CRIMSON LASH",damage:[18000,26000]},
-    inquisitorsKiss:{name:"INQUISITOR'S KISS",damage:[22000,30000]},
-    bloodSentence:{name:"BLOOD SENTENCE",damage:[28000,36000]}
+    crimsonLash:{name:"CRIMSON LASH",damage:[18000,26000],vfx:"slash"},
+    inquisitorsKiss:{name:"INQUISITOR'S KISS",damage:[22000,30000],vfx:"rend"},
+    bloodSentence:{name:"BLOOD SENTENCE",damage:[28000,36000],vfx:"sentence"}
   },
   hooks:{
     createState(){return {
@@ -122,7 +122,7 @@ window.YEN_BOSSES.dravenAlucard={
       const base=ctx.randomInt(...move.damage);
       const damage=Math.round(base*ctx.gauntletSoulDamageMultiplier);
       const dealt=Math.min(ctx.playerHP,damage);
-      window.YEN_SHOW_DRAVEN_VFX?.(move.name,"strike");
+      window.YEN_SHOW_DRAVEN_VFX?.(move.name,move.vfx);
       ctx.setMessage(`DRAVEN // ${move.name} // ${ctx.fmt(dealt)} DAMAGE.`);
       ctx.showFlash();
       ctx.shake();

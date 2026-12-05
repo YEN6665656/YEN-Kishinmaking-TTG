@@ -214,7 +214,7 @@ window.YEN_BOSSES.aurelius={
           const base=23000;
           const damage=Math.round(base*ctx.gauntletSoulDamageMultiplier);
           const dealt=Math.min(ctx.playerHP,damage);
-          window.YEN_SHOW_AURELIUS_VFX?.(`CHAIN LIGHTNING // ${hit}/4`,"lightning");
+          window.YEN_SHOW_AURELIUS_VFX?.(`CHAIN LIGHTNING // ${hit}/4`,"bolt");
           ctx.damagePlayer(dealt);
           ctx.updateHP();
           ctx.setMessage(`CHAIN LIGHTNING // ${hit}/4 // ${ctx.fmt(dealt)} DAMAGE.`);

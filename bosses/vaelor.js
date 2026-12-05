@@ -22,9 +22,9 @@ window.YEN_BOSSES.vaelor={
     ["LAST WORD",12000,20000,["Your final word cracks across the iron plates.","A thin red fracture glows, then fades."]]
   ],
   attacks:{
-    ironFist:{name:"IRON FIST",damage:[18000,26000]},
-    mantleCrash:{name:"MANTLE CRASH",damage:[22000,32000]},
-    redJudgment:{name:"RED JUDGMENT",damage:[28000,38000]}
+    ironFist:{name:"IRON FIST",damage:[18000,26000],vfx:"slam"},
+    mantleCrash:{name:"MANTLE CRASH",damage:[22000,32000],vfx:"cleave"},
+    redJudgment:{name:"RED JUDGMENT",damage:[28000,38000],vfx:"shatter"}
   },
   hooks:{
     createState(){return {plateHP:1000000,platesBroken:0,damageMultiplier:1};},
@@ -58,7 +58,7 @@ window.YEN_BOSSES.vaelor={
       const move=ctx.pick(moves);
       const damage=Math.round(ctx.randomInt(...move.damage)*ctx.state.damageMultiplier*ctx.gauntletSoulDamageMultiplier);
       const dealt=Math.min(ctx.playerHP,damage);
-      window.YEN_SHOW_VAELOR_VFX?.(move.name,"strike");
+      window.YEN_SHOW_VAELOR_VFX?.(move.name,move.vfx);
       ctx.setMessage(`VAELOR // ${move.name} // YOUR SOUL TAKES ${ctx.fmt(dealt)} DAMAGE.`);
       ctx.showFlash();
       ctx.shake();
