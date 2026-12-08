@@ -52,7 +52,22 @@ function toDox(value) {
     return BigInt(text);
   } catch { return 0n; }
 }
-function fmtDox(value) { return toDox(value).toLocaleString("en-US"); }
+function fmtDox(value) {
+  const amount=toDox(value);
+  if(amount<1000n)return amount.toLocaleString("en-US");
+  const suffixes=["","K","M","B","T","Qa","Qi","Sx","Sp","Oc","No","Dc","Ud","Dd","Td","Qad","Qid","Sxd","Spd","Ocd","Nod","Vg"];
+  let group=Math.floor((amount.toString().length-1)/3);
+  let divisor=10n**BigInt(group*3);
+  let whole=amount/divisor;
+  let roundedTenth=((amount%divisor)*10n+divisor/2n)/divisor;
+  if(roundedTenth===10n){whole++;roundedTenth=0n;}
+  if(whole===1000n){group++;whole=1n;divisor*=1000n;}
+  if(group>=suffixes.length){
+    const exponent=group*3;
+    return `${whole}${roundedTenth===0n?"":`.${roundedTenth}`}e+${exponent}`;
+  }
+  return `${whole}${roundedTenth===0n?"":`.${roundedTenth}`}${suffixes[group]}`;
+}
 function fmt(value) { return Math.max(0, Math.floor(Number(value) || 0)).toLocaleString("en-US"); }
 function accountStorageKey(name,username=account?.username) { return `yen_${name}_${encodeURIComponent(String(username||"").toLowerCase())}`; }
 function readAccountStorage(name, fallback, username=account?.username) {

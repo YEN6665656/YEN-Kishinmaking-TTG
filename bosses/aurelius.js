@@ -21,118 +21,83 @@ function aureliusShowButtonStrike(buttons){
   window.setTimeout(()=>overlay.remove(),1400);
 }
 
-function aureliusGrab(ctx){
+function aureliusRiftbreak(ctx){
   return new Promise(resolve=>{
     const overlay=document.createElement("div");
-    overlay.className="aurelius-grab";
-    overlay.innerHTML='<div class="grab-vignette"></div><div class="grab-kicker">AURELIUS // GRAB</div><div class="grab-prompt">Keep the circle in the middle</div><div class="grab-center-ring"></div><div class="grab-dot"></div><div class="grab-energy-track"><div class="grab-energy"></div></div><div class="grab-timer">40.0</div><div class="grab-instruction">Move the mouse or drag your thumb to steer the dot back toward the ring. WASD / ARROWS also work.</div><div class="grab-impact-label"></div>';
+    overlay.className="aurelius-riftbreak";
+    overlay.innerHTML='<div class="rift-vignette"></div><div class="rift-header"><span>AURELIUS // RIFTBREAK</span><strong>DODGE THE DIVINE SPEARS</strong><small>SHIFT LANES. SURVIVE THE RAID.</small></div><div class="rift-hud"><span>TIME <b class="rift-timer">25.0</b></span><span>SOULS <b class="rift-lives">◆ ◆ ◆</b></span></div><div class="rift-arena"><div class="rift-lane"></div><div class="rift-lane"></div><div class="rift-lane"></div><div class="rift-hazards"></div><div class="rift-player"><i></i><b>HUNTER</b></div></div><div class="rift-controls"><button type="button" data-lane="-1" aria-label="Move left">◀</button><span>← / A&nbsp;&nbsp; MOVE&nbsp;&nbsp; D / →</span><button type="button" data-lane="1" aria-label="Move right">▶</button></div><div class="rift-callout">THE LOTUS IS LOCKING ON</div>';
     document.body.appendChild(overlay);
-    const dot=overlay.querySelector(".grab-dot");
-    const energyBar=overlay.querySelector(".grab-energy");
-    const timerLabel=overlay.querySelector(".grab-timer");
-    const impactLabel=overlay.querySelector(".grab-impact-label");
-    const centerX=()=>window.innerWidth/2;
-    const centerY=()=>window.innerHeight/2;
-    const state={x:centerX(),y:centerY(),vx:20,vy:-10,energy:100,start:performance.now(),last:performance.now(),lastRam:performance.now()+4600,ramInterval:4600,done:false,frame:0,keys:new Set(),pointerX:centerX(),pointerY:centerY(),dragging:false};
-    const steerPointer=event=>{
-      const dx=event.clientX-state.pointerX;
-      const dy=event.clientY-state.pointerY;
-      state.pointerX=event.clientX;
-      state.pointerY=event.clientY;
-      if(event.pointerType==="mouse"||state.dragging){
-        state.vx+=dx*11;
-        state.vy+=dy*11;
-      }
-    };
-    const startPointer=event=>{
-      state.dragging=true;
-      state.pointerX=event.clientX;
-      state.pointerY=event.clientY;
-      steerPointer(event);
-      if(event.pointerId!==undefined)overlay.setPointerCapture?.(event.pointerId);
-    };
-    const stopPointer=event=>{
-      state.dragging=false;
-      if(event.pointerId!==undefined)overlay.releasePointerCapture?.(event.pointerId);
+    const hazardLayer=overlay.querySelector(".rift-hazards");
+    const player=overlay.querySelector(".rift-player");
+    const timerLabel=overlay.querySelector(".rift-timer");
+    const livesLabel=overlay.querySelector(".rift-lives");
+    const callout=overlay.querySelector(".rift-callout");
+    const started=performance.now();
+    const state={lane:1,lives:3,start:started,nextStrike:started+1100,strikes:[],done:false,frame:0};
+    const setLane=direction=>{
+      state.lane=Math.max(0,Math.min(2,state.lane+direction));
+      player.style.left=`${(state.lane+0.5)/3*100}%`;
     };
     const keydown=event=>{
-      if(["ArrowUp","ArrowDown","ArrowLeft","ArrowRight","w","a","s","d"].includes(event.key)){
-        event.preventDefault();
-        state.keys.add(event.key.toLowerCase());
-      }
+      const key=event.key.toLowerCase();
+      if(["arrowleft","a"].includes(key)){event.preventDefault();setLane(-1);}
+      else if(["arrowright","d"].includes(key)){event.preventDefault();setLane(1);}
     };
-    const keyup=event=>state.keys.delete(event.key.toLowerCase());
+    const click=event=>{
+      const button=event.target.closest("[data-lane]");
+      if(button)setLane(Number(button.dataset.lane));
+    };
     const finish=success=>{
       if(state.done)return;
       state.done=true;
       cancelAnimationFrame(state.frame);
-      overlay.removeEventListener("pointermove",steerPointer);
-      overlay.removeEventListener("pointerdown",startPointer);
-      overlay.removeEventListener("pointerup",stopPointer);
-      overlay.removeEventListener("pointercancel",stopPointer);
       window.removeEventListener("keydown",keydown);
-      window.removeEventListener("keyup",keyup);
+      overlay.removeEventListener("click",click);
       if(ctx.state.cancelGrab===cancel)delete ctx.state.cancelGrab;
       overlay.remove();
       resolve(success);
     };
     const cancel=()=>finish(null);
     ctx.state.cancelGrab=cancel;
-    overlay.addEventListener("pointermove",steerPointer);
-    overlay.addEventListener("pointerdown",startPointer);
-    overlay.addEventListener("pointerup",stopPointer);
-    overlay.addEventListener("pointercancel",stopPointer);
     window.addEventListener("keydown",keydown);
-    window.addEventListener("keyup",keyup);
+    overlay.addEventListener("click",click);
     const frame=now=>{
       if(state.done)return;
-      const elapsed=Math.min(.05,(now-state.last)/1000);
-      state.last=now;
-      const dx=state.x-centerX(),dy=state.y-centerY();
-      const distance=Math.hypot(dx,dy)||1;
-      const ringRadius=Math.max(32,Math.min(46,window.innerWidth*.035));
-      const inside=distance<=ringRadius;
-      const push=42;
-      state.vx+=dx/distance*push*elapsed;
-      state.vy+=dy/distance*push*elapsed;
-      state.vx+=(centerX()-state.x)*2.2*elapsed;
-      state.vy+=(centerY()-state.y)*2.2*elapsed;
-      if(state.keys.has("arrowleft")||state.keys.has("a"))state.vx-=420*elapsed;
-      if(state.keys.has("arrowright")||state.keys.has("d"))state.vx+=420*elapsed;
-      if(state.keys.has("arrowup")||state.keys.has("w"))state.vy-=420*elapsed;
-      if(state.keys.has("arrowdown")||state.keys.has("s"))state.vy+=420*elapsed;
-      state.vx*=Math.pow(.985,elapsed*60);
-      state.vy*=Math.pow(.985,elapsed*60);
-      state.x=Math.max(12,Math.min(window.innerWidth-12,state.x+state.vx*elapsed));
-      state.y=Math.max(12,Math.min(window.innerHeight-12,state.y+state.vy*elapsed));
       const age=(now-state.start)/1000;
-      const remaining=Math.max(0,40-age);
+      const remaining=Math.max(0,25-age);
       timerLabel.textContent=remaining.toFixed(1);
-      state.energy=Math.max(0,Math.min(100,state.energy+(inside?18:-10)*elapsed));
-      energyBar.style.width=`${state.energy}%`;
-      energyBar.classList.toggle("outside",!inside);
-      dot.style.left=`${state.x}px`;
-      dot.style.top=`${state.y}px`;
-      dot.classList.toggle("outside",!inside);
-      if(now>=state.lastRam){
-        const angle=Math.random()*Math.PI*2;
-        const force=520+Math.min(360,age*9);
-        state.vx+=Math.cos(angle)*force;
-        state.vy+=Math.sin(angle)*force;
-        state.energy=Math.max(0,state.energy-12);
-        state.ramInterval=Math.max(1550,state.ramInterval-380);
-        state.lastRam=now+state.ramInterval;
-        overlay.classList.remove("grab-rammed");
-        void overlay.offsetWidth;
-        overlay.classList.add("grab-rammed");
-        impactLabel.textContent="AURELIUS RAMS YOUR POSITION";
-        window.setTimeout(()=>{if(impactLabel.isConnected)impactLabel.textContent="";},750);
-        ctx.shake();
+      if(now>=state.nextStrike){
+        const lane=Math.floor(Math.random()*3);
+        const node=document.createElement("i");
+        node.className="rift-spear";
+        node.style.left=`${(lane+0.5)/3*100}%`;
+        hazardLayer.appendChild(node);
+        state.strikes.push({lane,impactAt:now+1050,node});
+        state.nextStrike=now+Math.max(620,1100-age*18);
       }
-      if(state.energy<=0){finish(false);return;}
+      state.strikes=state.strikes.filter(strike=>{
+        const progress=Math.min(1,(now-(strike.impactAt-1050))/1050);
+        strike.node.style.setProperty("--fall-progress",progress);
+        if(now<strike.impactAt)return true;
+        strike.node.remove();
+        if(strike.lane===state.lane){
+          state.lives--;
+          livesLabel.textContent="◆ ".repeat(state.lives).trim()||"—";
+          callout.textContent="DIRECT HIT // SHIFT BEFORE THE NEXT STRIKE";
+          overlay.classList.remove("rift-hit");
+          void overlay.offsetWidth;
+          overlay.classList.add("rift-hit");
+          ctx.shake();
+          if(state.lives<=0){finish(false);return false;}
+        }else{
+          callout.textContent="DODGED // THE LOTUS MISSED";
+        }
+        return false;
+      });
       if(remaining<=0){finish(true);return;}
       state.frame=requestAnimationFrame(frame);
     };
+    player.style.left="50%";
     state.frame=requestAnimationFrame(frame);
   });
 }
@@ -304,22 +269,22 @@ window.YEN_BOSSES.aurelius={
       }
       ctx.state.divinitySuppressed=false;
       if(ctx.state.turn%3===1){
-        ctx.setMessage("GRAB // AURELIUS HAS FOUND YOUR HIDING PLACE.");
-        window.YEN_SHOW_AURELIUS_VFX?.("GRAB // YOUR POSITION HAS BEEN SPOTTED","grab");
-        const survived=await aureliusGrab(ctx);
+        ctx.setMessage("RIFTBREAK // AURELIUS HAS SEALED THE ARENA.");
+        window.YEN_SHOW_AURELIUS_VFX?.("RIFTBREAK // DODGE THE DIVINE SPEARS","grab");
+        const survived=await aureliusRiftbreak(ctx);
         if(survived===null)return;
         if(survived){
           const damage=ctx.boss.maxHP*.19;
           ctx.applyBossDamage(damage);
-          ctx.setMessage("GRAB CLEARED // YOU HOLD YOUR GROUND AND STRIKE THE DIVINE CORE.");
-          window.YEN_SHOW_AURELIUS_VFX?.("GRAB CLEARED // THE SERAPH STAGGERS","grab-win");
+          ctx.setMessage("RIFTBREAK CLEARED // THE SPEARS SHATTER AGAINST YOUR WILL.");
+          window.YEN_SHOW_AURELIUS_VFX?.("RIFTBREAK CLEARED // THE SERAPH STAGGERS","grab-win");
           this.advanceStage(ctx);
           if(ctx.state.lastStand&&ctx.state.judgmentPending)await this.finalJudgment(ctx);
           if(ctx.bossHP<=0)await ctx.completeVictory(ctx.boss.reward,ctx.boss.name);
         }else{
-          window.YEN_SHOW_AURELIUS_VFX?.("GRAB FAILED // THE RING COLLAPSES","grab-fail");
+          window.YEN_SHOW_AURELIUS_VFX?.("RIFTBREAK FAILED // THE SPEARS FIND THEIR MARK","grab-fail");
           ctx.damagePlayer(65000);
-          ctx.setMessage("GRAB FAILED // AURELIUS SLAMS YOU FOR 65,000 DAMAGE.");
+          ctx.setMessage("RIFTBREAK FAILED // AURELIUS STRIKES FOR 65,000 DAMAGE.");
           ctx.updateHP();
           if(ctx.playerHP<=0)ctx.lose();
         }
