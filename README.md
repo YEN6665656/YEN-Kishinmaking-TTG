@@ -8,7 +8,7 @@ The site is a static GitHub Pages project. Accounts are defined manually in `acc
 
 ## Game versions and UI sounds
 
-On first visit, choose **OG Version** to keep the original interface or **New Version** for the redesigned menu, target select, battle UI, animations, and yen background. The choice is saved in browser storage and can be changed from Settings. The new UI uses `assets/ClickSound.wav` for interface actions and `assets/Notification.wav` for confirmations and errors.
+The game uses the original OG interface. UI actions use `assets/ClickSound.wav`, and confirmations and errors use `assets/Notification.wav`.
 
 ## Account editing
 

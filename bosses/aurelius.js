@@ -25,7 +25,7 @@ function aureliusGrab(ctx){
   return new Promise(resolve=>{
     const overlay=document.createElement("div");
     overlay.className="aurelius-grab";
-    overlay.innerHTML='<div class="grab-vignette"></div><div class="grab-kicker">AURELIUS // GRAB</div><div class="grab-prompt">Keep the circle in the middle</div><div class="grab-center-ring"></div><div class="grab-dot"></div><div class="grab-energy-track"><div class="grab-energy"></div></div><div class="grab-timer">40.0</div><div class="grab-instruction">Move your pointer or drag your thumb toward the ring. WASD / ARROWS also work.</div><div class="grab-impact-label"></div>';
+    overlay.innerHTML='<div class="grab-vignette"></div><div class="grab-kicker">AURELIUS // GRAB</div><div class="grab-prompt">Keep the circle in the middle</div><div class="grab-center-ring"></div><div class="grab-dot"></div><div class="grab-energy-track"><div class="grab-energy"></div></div><div class="grab-timer">40.0</div><div class="grab-instruction">Move the mouse or drag your thumb to steer the dot back toward the ring. WASD / ARROWS also work.</div><div class="grab-impact-label"></div>';
     document.body.appendChild(overlay);
     const dot=overlay.querySelector(".grab-dot");
     const energyBar=overlay.querySelector(".grab-energy");
@@ -33,10 +33,27 @@ function aureliusGrab(ctx){
     const impactLabel=overlay.querySelector(".grab-impact-label");
     const centerX=()=>window.innerWidth/2;
     const centerY=()=>window.innerHeight/2;
-    const state={x:centerX(),y:centerY(),vx:20,vy:-10,targetX:centerX(),targetY:centerY(),energy:100,start:performance.now(),last:performance.now(),lastRam:performance.now()+4600,ramInterval:4600,done:false,frame:0,keys:new Set()};
-    const setTarget=event=>{
-      state.targetX=Math.max(16,Math.min(window.innerWidth-16,event.clientX));
-      state.targetY=Math.max(16,Math.min(window.innerHeight-16,event.clientY));
+    const state={x:centerX(),y:centerY(),vx:20,vy:-10,energy:100,start:performance.now(),last:performance.now(),lastRam:performance.now()+4600,ramInterval:4600,done:false,frame:0,keys:new Set(),pointerX:centerX(),pointerY:centerY(),dragging:false};
+    const steerPointer=event=>{
+      const dx=event.clientX-state.pointerX;
+      const dy=event.clientY-state.pointerY;
+      state.pointerX=event.clientX;
+      state.pointerY=event.clientY;
+      if(event.pointerType==="mouse"||state.dragging){
+        state.vx+=dx*11;
+        state.vy+=dy*11;
+      }
+    };
+    const startPointer=event=>{
+      state.dragging=true;
+      state.pointerX=event.clientX;
+      state.pointerY=event.clientY;
+      steerPointer(event);
+      if(event.pointerId!==undefined)overlay.setPointerCapture?.(event.pointerId);
+    };
+    const stopPointer=event=>{
+      state.dragging=false;
+      if(event.pointerId!==undefined)overlay.releasePointerCapture?.(event.pointerId);
     };
     const keydown=event=>{
       if(["ArrowUp","ArrowDown","ArrowLeft","ArrowRight","w","a","s","d"].includes(event.key)){
@@ -49,8 +66,10 @@ function aureliusGrab(ctx){
       if(state.done)return;
       state.done=true;
       cancelAnimationFrame(state.frame);
-      overlay.removeEventListener("pointermove",setTarget);
-      overlay.removeEventListener("pointerdown",setTarget);
+      overlay.removeEventListener("pointermove",steerPointer);
+      overlay.removeEventListener("pointerdown",startPointer);
+      overlay.removeEventListener("pointerup",stopPointer);
+      overlay.removeEventListener("pointercancel",stopPointer);
       window.removeEventListener("keydown",keydown);
       window.removeEventListener("keyup",keyup);
       if(ctx.state.cancelGrab===cancel)delete ctx.state.cancelGrab;
@@ -59,8 +78,10 @@ function aureliusGrab(ctx){
     };
     const cancel=()=>finish(null);
     ctx.state.cancelGrab=cancel;
-    overlay.addEventListener("pointermove",setTarget);
-    overlay.addEventListener("pointerdown",setTarget);
+    overlay.addEventListener("pointermove",steerPointer);
+    overlay.addEventListener("pointerdown",startPointer);
+    overlay.addEventListener("pointerup",stopPointer);
+    overlay.addEventListener("pointercancel",stopPointer);
     window.addEventListener("keydown",keydown);
     window.addEventListener("keyup",keyup);
     const frame=now=>{
@@ -74,8 +95,8 @@ function aureliusGrab(ctx){
       const push=42;
       state.vx+=dx/distance*push*elapsed;
       state.vy+=dy/distance*push*elapsed;
-      state.vx+=(state.targetX-state.x)*5.5*elapsed;
-      state.vy+=(state.targetY-state.y)*5.5*elapsed;
+      state.vx+=(centerX()-state.x)*2.2*elapsed;
+      state.vy+=(centerY()-state.y)*2.2*elapsed;
       if(state.keys.has("arrowleft")||state.keys.has("a"))state.vx-=420*elapsed;
       if(state.keys.has("arrowright")||state.keys.has("d"))state.vx+=420*elapsed;
       if(state.keys.has("arrowup")||state.keys.has("w"))state.vy-=420*elapsed;
