@@ -24,7 +24,8 @@ window.YEN_MERCHANT = {
     {id:"crimson",name:"CRIMSON REPAIR",heal:130000,cost:900000,description:"Restores 130,000 HP."},
     {id:"void",name:"VOID HEART TONIC",heal:165000,cost:3000000,description:"Restores 165,000 HP."},
     {id:"divine",name:"DIVINE SOUL ELIXIR",heal:180000,cost:7500000,description:"Restores your full soul and can be used at critical health."},
-    {id:"last",name:"LAST BREATH VIAL",heal:999999,cost:25000000,description:"A forbidden emergency potion. Restores your entire soul."}
+    {id:"last",name:"LAST BREATH VIAL",heal:999999,cost:25000000,description:"A forbidden emergency potion. Restores your entire soul."},
+    {id:"shield",name:"TITAN'S LAST BASTION",autoUse:true,shieldHP:1000000,cost:"1000000000000000000",description:"A one-use combat barrier. On your next fight, adds 1,000,000 HP to your soul. Buy multiple to stack the bonus. The charge is consumed when battle begins, win or lose."}
   ]
 };
 

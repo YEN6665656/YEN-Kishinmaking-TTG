@@ -51,13 +51,12 @@ The shared `script.js` is only the battle/UI engine. Boss-specific behavior belo
 
 ## Red Mantle Gauntlet
 
-The three gauntlet bosses unlock in order: Vaelor, Draven Alucard, then Aurelius. Defeating each boss unlocks its free four-skill Kishin in Helmet's shop for the current signed-in session.
-
-- Vaelor has five 1,000,000-HP overkill-proof plates over 5,000,000 HP. Each plate raises his attack damage by 35% and adds a lasting 10% Soul-damage penalty for the rest of the gauntlet.
-- Draven has three 50,000,000-HP barriers over 750,000,000 HP. He heals from damage dealt to the player, chains three attack cards every other turn, and unleashes five extra attacks whenever a barrier breaks.
-- Aurelius has 999,999,999,999 HP and five stages, nine 25,000,000,000-HP petals, attack-card taxation, two-turn card scrambling/deletion, Paralyze, Soul Crush, Chain Lightning (which bypasses PERFECT_PARRY only in Stage 4), regeneration, and a 179,999-damage final Judgment.
-
-Boss behavior lives in `bosses/vaelor.js`, `bosses/draven-alucard.js`, and `bosses/aurelius.js`. Their Helmet Kishin skills and distinct full-screen VFX live in the matching `skills/*-kishin.js` files. The existing static account setup does not persist defeated-boss progress between sign-ins.
+- Vaelor, Draven Alucard, and Aurelius unlock in order. Each defeated boss unlocks its free four-skill Kishin in Helmet's inventory.
+- Vaelor has five overkill-proof 1,000,000-HP armor plates; breaking them raises his damage and permanently increases gauntlet damage taken for that account.
+- Draven has three 50,000,000-HP blood barriers, hijacks attack cards, and heals from damage dealt.
+- Aurelius has five divine stages, red/black neon effects, a 40-second Grab challenge, and attack cards that can remain broken for ten matches.
+- Defeating Aurelius awards the Badge of Honor and displays the hunter tribute before the standard victory screen.
+- The Merchant sells Titan's Last Bastion for 1 quintillion DOX. It is consumed at battle start and adds 1,000,000 HP per charge; multiple charges stack.
 
 ## Azael
 

@@ -25,15 +25,14 @@ const CONFIG = {
       "Oh you're back.","Welcome back, hunter.","You look like somebody who needs a better skill.","I don't ask where you got that DOX.","You survived. That's enough for me.","The vault is open. Try not to go broke.","I've seen your type before.","You fight loud. I sell louder.","Pick something nasty.","Some skills bite back.","Enchanted ones cost what they cost.","Don't stare at the price. Earn more.","You want power? Pay for it.","I keep the good stuff behind the expensive stuff.","A cheap skill can still save your life.","A rare skill can ruin somebody else's.","The vault has every configured technique.","You only need one.","Unless you're greedy.","Greedy is fine here.","That one? Interesting choice.","I wouldn't use it against Argus first.","Korthas hates flashy skills.","Argus hates everything.","The enchanted stock is temperamental.","Buy before the price feels worse.","You came back with more DOX.","Now you're speaking my language.","A hunter without skills is just target practice.","A hunter with too many skills is expensive target practice.","I've got something mean today.","I've got something beautiful today.","I've got something that should probably be illegal.","Relax. It's only a game.","Probably.","You want the vault? Hit the button.","Don't make me repeat myself.","The good stuff is glowing for a reason.","That purple glow means trouble.","The gold ones hurt wallets.","The red ones hurt bosses.","The blue ones save mistakes.","Buy wisely.","Or don't. I still get paid.","You look ready.","You're almost dangerous.","Almost.","Come back after another boss.","I'll have more bad ideas waiting.","Now go make me proud.","Welcome back, hunter."
     ]
 };
-window.YEN_GAUNTLET_SOUL_DAMAGE_MULTIPLIER = 1;
 
 const $ = id => document.getElementById(id);
 const wait = ms => new Promise(resolve => setTimeout(resolve, ms));
 const pick = a => a[Math.floor(Math.random() * a.length)];
 const randomInt = (a,b) => Math.floor(Math.random() * (b-a+1)) + a;
 const VERSION_KEY = "yen_version";
-let gameVersion = "og";
-localStorage.setItem(VERSION_KEY, "og");
+const NEW_BACKGROUND = "assets/yen background.gif";
+let gameVersion = ["og","new"].includes(localStorage.getItem(VERSION_KEY)) ? localStorage.getItem(VERSION_KEY) : null;
 
 function playUiSound(id) {
   const audio = $(id);
@@ -42,12 +41,14 @@ function playUiSound(id) {
   audio.play().catch(() => {});
 }
 function setGameVersion(version) {
-  if (version !== "og") return;
+  if (version !== "og" && version !== "new") return;
   gameVersion = version;
   localStorage.setItem(VERSION_KEY, version);
-  document.body.classList.remove("new-version");
-  $("version-screen")?.classList.add("hidden");
-  setBackground(CONFIG.background);
+  document.body.classList.toggle("new-version", version === "new");
+  $("version-setting-og").classList.toggle("active", version === "og");
+  $("version-setting-new").classList.toggle("active", version === "new");
+  $("version-screen").classList.add("hidden");
+  setBackground(version === "new" ? NEW_BACKGROUND : CONFIG.background);
 }
 
 function toDox(value) {
@@ -58,42 +59,22 @@ function toDox(value) {
     return BigInt(text);
   } catch { return 0n; }
 }
-function fmtDox(value) {
-  const dox = toDox(value);
-  if (dox < 1_000_000n) return dox.toLocaleString("en-US");
-
-  const suffixes = ["M","B","T","Qa","Qi","Sx","Sp","Oc","No","Dc","UDc","DDc","TDc","QaDc","QiDc","SxDc","SpDc","OcDc","NoDc","Vg"];
-  const digits = dox.toString().length;
-  let exponent = Math.floor((digits - 1) / 3) * 3;
-
-  if (exponent < 6) exponent = 6;
-  if (exponent / 3 - 2 >= suffixes.length) {
-    return `${formatCompactMantissa(dox, exponent)}e${exponent}`;
-  }
-
-  let scale = 10n ** BigInt(exponent);
-  let tenths = (dox * 10n + scale / 2n) / scale;
-  if (tenths >= 1000n) {
-    exponent += 3;
-    scale = 10n ** BigInt(exponent);
-    tenths = (dox * 10n + scale / 2n) / scale;
-  }
-
-  const whole = tenths / 10n;
-  const decimal = tenths % 10n;
-  const suffixIndex = exponent / 3 - 2;
-  if (suffixIndex >= suffixes.length) return `${whole}.${decimal}e${exponent}`;
-  return `${whole}${decimal === 0n ? "" : `.${decimal}`}${suffixes[suffixIndex]}`;
-}
-
-function formatCompactMantissa(dox, exponent) {
-  const scale = 10n ** BigInt(exponent);
-  const tenths = (dox * 10n + scale / 2n) / scale;
-  const whole = tenths / 10n;
-  const decimal = tenths % 10n;
-  return `${whole}${decimal === 0n ? "" : `.${decimal}`}`;
-}
+function fmtDox(value) { return toDox(value).toLocaleString("en-US"); }
 function fmt(value) { return Math.max(0, Math.floor(Number(value) || 0)).toLocaleString("en-US"); }
+function accountStorageKey(name,username=account?.username) { return `yen_${name}_${encodeURIComponent(String(username||"").toLowerCase())}`; }
+function readAccountStorage(name, fallback, username=account?.username) {
+  try {
+    const value=localStorage.getItem(accountStorageKey(name,username));
+    return value===null?fallback:JSON.parse(value);
+  } catch(error) {
+    console.warn(`Could not read ${name} account state:`,error);
+    return fallback;
+  }
+}
+function writeAccountStorage(name,value) {
+  try { localStorage.setItem(accountStorageKey(name),JSON.stringify(value)); }
+  catch(error) { console.warn(`Could not save ${name} account state:`,error); }
+}
 
 let account = null;
 let currentBoss = null;
@@ -212,23 +193,21 @@ function showScreen(id) {
   document.querySelectorAll(".portal-screen,.portal-subscreen,.battle-screen").forEach(x => x.classList.add("hidden"));
   $(id)?.classList.remove("hidden");
   setPhaseLabel(id === "lobby-screen" ? "HUNTER LOBBY" : id === "merchant-screen" ? "MERCHANT // OPEN" : id === "helmet-screen" ? "HELMET // PRIVATE DEALER" : id === "helmet-shop-screen" ? "HELMET // KISHIN INVENTORY" : id === "start-screen" ? "WELCOME" : "YEN! // READY");
-  if(id === "start-screen" || id === "lobby-screen") setBackground(CONFIG.background);
+  if(id === "start-screen" || id === "lobby-screen") setBackground(gameVersion === "new" ? NEW_BACKGROUND : CONFIG.background);
 }
 
 function updateWallet() {
   if (!account) return;
   $("wallet-dox").textContent = fmtDox(account.dox);
   $("battle-dox").textContent = fmtDox(account.dox);
-  $("wallet-dox").title = `${toDox(account.dox).toLocaleString("en-US")} DOX`;
-  $("battle-dox").title = `${toDox(account.dox).toLocaleString("en-US")} DOX`;
 }
 
 function bossCard(boss) {
   const el = document.createElement("article");
+  const locked = Boolean(boss.requiresDefeat && !account?.defeated?.[boss.requiresDefeat]);
   const isProfileBoss = Boolean(boss.profileFrame);
   const profileClass = isProfileBoss ? "profile-frame-card" : "";
-  const isLocked = Boolean(boss.requiresDefeat && !account?.defeated?.[boss.requiresDefeat]);
-  el.className = `boss-card ${profileClass} ${isLocked ? "gauntlet-locked" : ""} ${boss.id === "sea-predator" ? "sea-predator-card" : ""} ${boss.id === "henmercy" ? "henmercy-boss-card" : ""} ${boss.id === "starlylands" ? "starlylands-boss-card" : ""} ${boss.isVaseGateEvent ? "vase-gate-card" : ""}`;
+  el.className = `boss-card ${profileClass} ${locked?"boss-locked":""} ${boss.id === "sea-predator" ? "sea-predator-card" : ""} ${boss.id === "henmercy" ? "henmercy-boss-card" : ""} ${boss.id === "starlylands" ? "starlylands-boss-card" : ""} ${boss.isVaseGateEvent ? "vase-gate-card" : ""}`;
   el.style.setProperty("--card-bg", `url("${boss.cardImage || boss.idle || "assets/vase-gate-event.svg"}")`);
 
   if (boss.isVaseGateEvent) {
@@ -242,24 +221,20 @@ function bossCard(boss) {
     // artwork sits OUTSIDE the card as an ornamental profile frame.
     el.innerHTML = `<div class="boss-card-bg"></div>
       <div class="profile-frame-wrap" aria-hidden="true"><img class="profile-card-frame" src="${boss.profileFrame}" alt=""></div>
-      <div class="boss-card-badge">BOSS // ${String(boss.stars).padStart(2,"0")} ★</div>
+      <div class="boss-card-badge">${locked?"LOCKED // DEFEAT "+String(boss.requiresDefeat).toUpperCase():"BOSS // "+String(boss.stars).padStart(2,"0")+" ★"}</div>
       <img class="boss-card-art profile-card-character" src="${boss.idle}" alt="${boss.name} idle">
       <div class="boss-card-info"><div class="stars">${"★".repeat(8)} ${boss.stars} STARS</div><h2>${boss.name}</h2><p>${boss.title} // REWARD ${fmtDox(boss.reward)} DOX</p><div class="target-details"><span><i>VITALITY</i><b>${fmtDox(boss.maxHP)} HP</b></span><span><i>STATUS</i><b>READY TO FIGHT</b></span></div></div>`;
   } else {
     el.innerHTML = `<div class="boss-card-bg"></div>
-      <div class="boss-card-badge">BOSS // ${String(boss.stars).padStart(2,"0")} ★</div>
+      <div class="boss-card-badge">${locked?"LOCKED // DEFEAT "+String(boss.requiresDefeat).toUpperCase():"BOSS // "+String(boss.stars).padStart(2,"0")+" ★"}</div>
       <img class="boss-card-art" src="${boss.idle}" alt="${boss.name} idle">
       <div class="boss-card-info"><div class="stars">${"★".repeat(Math.min(8,Math.ceil(boss.stars/10)))} ${boss.stars} STARS</div><h2>${boss.name}</h2><p>${boss.title} // REWARD ${fmtDox(boss.reward)} DOX</p><div class="target-details"><span><i>VITALITY</i><b>${fmtDox(boss.maxHP)} HP</b></span><span><i>STATUS</i><b>READY TO FIGHT</b></span></div></div>`;
   }
 
   el.addEventListener("click", async () => {
+    if (locked) { showSaveWarning(`DEFEAT ${String(boss.requiresDefeat).toUpperCase()} TO UNLOCK THIS BOSS.`); return; }
     if (boss.isVaseGateEvent) {
       await startVaseGateEvent();
-      return;
-    }
-    if (boss.requiresDefeat && !account?.defeated?.[boss.requiresDefeat]) {
-      const requiredBoss=Object.values(CONFIG.bosses).find(item=>item.id===boss.requiresDefeat);
-      showSaveWarning(`DEFEAT ${requiredBoss?.name || boss.requiresDefeat} TO ENTER THE GAUNTLET.`);
       return;
     }
     askBoss(boss);
@@ -347,7 +322,7 @@ async function registerOrLogin() {
   account = {
     username: String(found.username),
     dox: toDox(found.dox),
-    defeated: found.defeated && typeof found.defeated === "object" ? { ...found.defeated } : {},
+    defeated: {...(found.defeated||{}),...(readAccountStorage("defeated",{},found.username)||{})},
     ownedSkills: Array.isArray(found.ownedSkills) ? found.ownedSkills.map(String) : [],
     attacks: Array.isArray(found.attacks) ? found.attacks.map((a,i) => ({
       id: String(a.id || `custom-${i}`),
@@ -358,8 +333,12 @@ async function registerOrLogin() {
       description: String(a.description || "A custom account-only attack."),
       enchanted: Boolean(a.enchanted)
     })) : [],
-    potions: found.potions && typeof found.potions === "object" ? Object.fromEntries(Object.entries(found.potions).map(([k,v])=>[k,Math.min(Number.MAX_SAFE_INTEGER,Math.max(0,Math.floor(Number(v)||0)))])) : {}
+    potions: found.potions && typeof found.potions === "object" ? Object.fromEntries(Object.entries(found.potions).map(([k,v])=>[k,Math.min(Number.MAX_SAFE_INTEGER,Math.max(0,Math.floor(Number(v)||0)))])) : {},
+    badges: readAccountStorage("badges",[],found.username)
   };
+  account.defeated=account.defeated||{};
+  account.potions.shield=Math.max(Number(account.potions.shield)||0,Number(readAccountStorage("shield-potions",0))||0);
+  account.gauntletSoulDamageMultiplier=Math.max(1,Number(readAccountStorage("gauntlet-damage",1))||1);
 
   if (account.ownedSkills.some(value => String(value).trim().toLowerCase() === "jorkaprime")) {
     ["jorkaprime", "jorkaprime-crown-split", "jorkaprime-horizon-ruin", "jorkaprime-last-reason"].forEach(id => {
@@ -387,6 +366,9 @@ document.querySelectorAll("[data-screen]").forEach(button => button.addEventList
   if (id === "lobby-screen") renderLobby();
 }));
 
+document.querySelectorAll("[data-version]").forEach(button => button.addEventListener("click", () => {
+  setGameVersion(button.dataset.version);
+}));
 document.addEventListener("click", event => {
   if (event.target instanceof Element && event.target.closest("button:not(:disabled),[role='button'],.boss-card,.kishin-shop-card,.skill-card,.potion-card")) {
     playUiSound("click-sound");
@@ -421,7 +403,6 @@ function openHelmetShop(){
   setBackground(window.YEN_HELMET.shopBackground || CONFIG.background);
   updateWallet();
   $("helmet-wallet-dox").textContent = fmtDox(account.dox);
-  $("helmet-wallet-dox").title = `${toDox(account.dox).toLocaleString("en-US")} DOX`;
   renderHelmetShop();
 }
 function renderHelmetShop(){
@@ -431,17 +412,16 @@ function renderHelmetShop(){
   targets.forEach(skill=>{
     const owned=isSkillOwned(skill);
     const offSale=Boolean(skill.offSale);
-    const unlocked=!skill.requiresDefeat||Boolean(account?.defeated?.[skill.requiresDefeat]);
+    const locked=Boolean(skill.requiresDefeat&&!account.defeated?.[skill.requiresDefeat]);
     const card=document.createElement("article");
-    card.className=`kishin-shop-card ${owned?"owned":""} ${offSale?"off-sale":""} ${!unlocked?"gauntlet-kishin-locked":""} ${skill.id==="k-z-x"?"kzx-kishin-card":""} ${skill.id==="jorkaprime"?"jorkaprime-card":""} ${skill.id==="henmercy"?"henmercy-kishin-card":""} ${skill.id==="starlylands"?"starlylands-kishin-card":""} ${skill.id==="sea-predator-kishin"?"sea-predator-kishin-card":""} ${skill.id==="unconscious-singer"?"unconscious-singer-kishin-card":""} ${skill.id==="king-and-hell"?"king-and-hell-kishin-card":""} ${skill.id==="oculumbra"?"oculumbra-kishin-card":""}`;
+    card.className=`kishin-shop-card ${owned?"owned":""} ${offSale?"off-sale":""} ${locked?"kishin-locked":""} ${skill.id==="k-z-x"?"kzx-kishin-card":""} ${skill.id==="jorkaprime"?"jorkaprime-card":""} ${skill.id==="henmercy"?"henmercy-kishin-card":""} ${skill.id==="starlylands"?"starlylands-kishin-card":""} ${skill.id==="sea-predator-kishin"?"sea-predator-kishin-card":""} ${skill.id==="unconscious-singer"?"unconscious-singer-kishin-card":""} ${skill.id==="king-and-hell"?"king-and-hell-kishin-card":""} ${skill.id==="oculumbra"?"oculumbra-kishin-card":""}`;
     card.style.setProperty("--kishin-color", skill.color || "#fff");
-    const lockedBoss=skill.requiresDefeat
-      ?Object.values(CONFIG.bosses).find(boss=>boss.id===skill.requiresDefeat)?.name||skill.requiresDefeat
-      :"";
-    card.innerHTML=`<div class="kishin-card-art-wrap"><img src="${skill.image}" alt="${skill.name}"></div><div class="kishin-card-top"><span>${skill.rarity}</span><span>${owned?"OWNED":!unlocked?"LOCKED":offSale?"OFF-SALE":"KISHIN"}</span></div><div class="kishin-card-name-top">${skill.name}</div><div class="kishin-card-body"><h2>${skill.name}</h2><p>${!unlocked?`Defeat ${lockedBoss} to unlock this Kishin.`:skill.bio}</p><div class="kishin-card-effect">${skill.shopEffect}</div><div class="kishin-card-bottom"><strong>${owned?"ALREADY OWNED":!unlocked?`DEFEAT ${lockedBoss}`:offSale?"NOT CURRENTLY SOLD":fmtDox(skill.cost)+" DOX"}</strong><button class="kishin-buy" ${owned||!unlocked||offSale||account.dox<toDox(skill.cost)?"disabled":""}>${owned?"OWNED":!unlocked?"LOCKED":offSale?"OFF-SALE":account.dox<toDox(skill.cost)?"NOT ENOUGH DOX":"BUY KISHIN"}</button></div></div>`;
+    const lockedText=locked?`DEFEAT ${String(skill.requiresDefeat).toUpperCase()} FIRST`:"";
+    card.innerHTML=`<div class="kishin-card-art-wrap"><img src="${skill.image}" alt="${skill.name}"></div><div class="kishin-card-top"><span>${skill.rarity}</span><span>${owned?"OWNED":offSale?"OFF-SALE":locked?"LOCKED":"KISHIN"}</span></div><div class="kishin-card-name-top">${skill.name}</div><div class="kishin-card-body"><h2>${skill.name}</h2><p>${skill.bio}</p><div class="kishin-card-effect">${skill.shopEffect}</div><div class="kishin-card-bottom"><strong>${owned?"ALREADY OWNED":offSale?"NOT CURRENTLY SOLD":locked?lockedText:fmtDox(skill.cost)+" DOX"}</strong><button class="kishin-buy" ${owned||offSale||locked||account.dox<toDox(skill.cost)?"disabled":""}>${owned?"OWNED":offSale?"OFF-SALE":locked?"LOCKED":account.dox<toDox(skill.cost)?"NOT ENOUGH DOX":"BUY KISHIN"}</button></div></div>`;
     card.querySelector(".kishin-buy").onclick=async(e)=>{
       e.stopPropagation();
-      if(owned||!unlocked) return;
+      if(owned) return;
+      if(locked){showSaveWarning(lockedText);return;}
       const cost=toDox(skill.cost);
       if(account.dox<cost){showSaveWarning("NOT ENOUGH DOX FOR THIS KISHIN.");return;}
       account.dox-=cost;
@@ -454,11 +434,7 @@ function renderHelmetShop(){
       acquiredSkills.forEach(id=>{
         if(!account.ownedSkills.some(v=>String(v)===String(id))) account.ownedSkills.push(id);
       });
-      await saveAccount();
-      updateWallet();
-      $("helmet-wallet-dox").textContent=fmtDox(account.dox);
-      $("helmet-wallet-dox").title=`${toDox(account.dox).toLocaleString("en-US")} DOX`;
-      renderHelmetShop();
+      await saveAccount(); updateWallet(); $("helmet-wallet-dox").textContent=fmtDox(account.dox); renderHelmetShop();
       showSaveWarning(`${skill.name} ADDED TO YOUR SKILLS.`, false);
     };
     grid.appendChild(card);
@@ -511,12 +487,15 @@ function renderPotions() {
     const el = document.createElement("article");
     el.className = "potion-card";
     el.innerHTML = `<span class="potion-owned">OWNED: ${count}</span><div class="skill-rarity">HEALING // CONSUMABLE</div><h3>${potion.name}</h3><p>${potion.description}</p><div class="potion-price">${fmtDox(potion.cost)} DOX</div>`;
-    el.onclick = () => {
+    el.onclick = async () => {
       if (account.dox < BigInt(potion.cost)) { showSaveWarning("NOT ENOUGH DOX FOR THIS POTION."); return; }
       account.dox -= BigInt(potion.cost);
       account.potions[potion.id] = count + 1;
+      if(potion.id==="shield")writeAccountStorage("shield-potions",account.potions.shield);
+      await saveAccount();
       updateWallet();
       renderPotions();
+      showSaveWarning(`${potion.name} PURCHASED.`,false);
     };
     grid.appendChild(el);
   });
@@ -611,9 +590,25 @@ function resetBattle(boss) {
   if (currentBoss?.hooks?.cleanup && currentBossState) currentBoss.hooks.cleanup(ctxForBoss());
   currentBoss = boss;
   currentBossState = createBossState(boss);
+  const shieldCharges=Math.max(0,Number(account?.potions?.shield)||0);
+  const shieldBonus=shieldCharges*1000000;
+  currentBossState.shieldBonus=shieldBonus;
+  currentBossState.playerMaxHP=boss.playerMaxHP+shieldBonus;
+  if(shieldCharges){
+    account.potions.shield=0;
+    writeAccountStorage("shield-potions",0);
+  }
+  const brokenMatches=readAccountStorage("aurelius-broken-attacks",{});
+  Object.entries(brokenMatches||{}).forEach(([key,matches])=>{
+    const remaining=Math.max(0,Number(matches)||0)-1;
+    if(remaining>0)brokenMatches[key]=remaining;
+    else delete brokenMatches[key];
+  });
+  writeAccountStorage("aurelius-broken-attacks",brokenMatches||{});
+  currentBossState.brokenAttackMatches=brokenMatches||{};
   bossHP = boss.maxHP;
-  bossShield = boss.initialShield ?? boss.shield ?? 0;
-  playerHP = boss.playerMaxHP;
+  bossShield = boss.shield || 0;
+  playerHP = currentBossState.playerMaxHP;
   bossAttackEnabled = false;
   battleFinished = false;
   busy = false;
@@ -655,13 +650,13 @@ function buildAttackButtons() {
 
   Object.entries(account?.potions || {}).forEach(([id,count]) => {
     const potion = POTIONS.find(x=>x.id===id);
-    if (!potion || Number(count)<=0) return;
+    if (!potion || potion.autoUse || Number(count)<=0) return;
+    if(currentBoss?.id==="aurelius"&&currentBossState.healingDisabled&&potion.heal)return;
     const button = document.createElement("button");
     button.className = "attack-button potion-button";
     button.dataset.potionId = potion.id;
     button.textContent = `${potion.name} x${count}`;
     button.title = potion.description;
-    if(currentBossState.healingDisabled)button.disabled=true;
     button.onclick = () => usePotion(potion.id);
     grid.appendChild(button);
   });
@@ -669,7 +664,6 @@ function buildAttackButtons() {
   updateHP();
 }
 function addAttackButton(attack) {
-  if (currentBossState.permanentlyDeletedAttacks?.has(attack.key)) return;
   const button = document.createElement("button");
   button.className = `attack-button ${attack.type!=="base"?"owned-skill":""} ${attack.source?.enchanted?"enchanted-skill":""} ${attack.source?.special === "rainbow-sword" ? "rainbow-sword-button" : ""} ${attack.source?.special === "trident-of-co-op" ? "trident-coop-button" : ""} ${attack.source?.special === "deathsringer" ? "deathsringer-button" : ""} ${attack.source?.special === "helmet-kishin" ? `helmet-kishin-button ${attack.source.id}` : ""}`;
   if (currentBossState.introLocked) {
@@ -683,15 +677,11 @@ function addAttackButton(attack) {
     button.appendChild(img);
     const label=document.createElement("span"); label.className="attack-button-label"; label.textContent=attack.name; button.appendChild(label);
   } else { button.textContent = attack.name; }
-  button.title = attack.source?.description || attack.name;
+  const brokenMatches=Number(currentBossState.brokenAttackMatches?.[attack.key])||0;
+  button.title = brokenMatches>0?`${attack.name} // SHATTERED FOR ${brokenMatches} MORE MATCH${brokenMatches===1?"":"ES"}`:(attack.source?.description || attack.name);
   if (attack.source?.color) button.style.setProperty("--rarity",attack.source.color);
+  if (brokenMatches>0) { button.disabled=true; button.classList.add("aurelius-button-broken"); }
   if (brokenAttackIds.has(attack.key)) { button.disabled=true; button.classList.add("broken"); }
-  if (currentBossState.sealedAttackKeys?.has(attack.key)) button.classList.add("blood-sealed");
-  if (currentBossState.healingDisabled && isRecoveryAttack(attack)) {
-    button.disabled=true;
-    button.classList.add("recovery-sealed");
-  }
-  if(currentBossState.attacksRemaining===0)button.disabled=true;
   button.onclick = () => usePlayerAttack(attack);
   document.getElementById("attack-grid").appendChild(button);
 }
@@ -706,9 +696,8 @@ function updateCooldowns() {
       button.disabled=true;
       button.classList.add("skill-cooldown");
       button.dataset.cooldown=`${Math.ceil((until-now)/1000)}s`;
-    } else if (!brokenAttackIds.has(key)) {
-      button.disabled=currentBossState.attacksRemaining===0||
-        (currentBossState.healingDisabled&&button.classList.contains("recovery-sealed"));
+    } else if (!brokenAttackIds.has(key) && !button.classList.contains("aurelius-button-broken")) {
+      button.disabled=false;
       button.classList.remove("skill-cooldown");
       delete button.dataset.cooldown;
     }
@@ -721,44 +710,37 @@ function cooldownAttack(attack, ms) {
 }
 function isCooling(attack) { return attack?.key && (cooldowns.get(attack.key)||0)>Date.now(); }
 function getAttackKeyForObject(attack) { return attack?.key || null; }
-function isRecoveryAttack(attack) {
-  const source=attack?.source||{};
-  const text=`${attack?.name||""} ${source.id||""} ${source.effect||""}`.toLowerCase();
-  return Boolean(source.heal||source.healPercent||source.shield||source.shieldAmount||
-    source.special==="perfect-parry"||source.skipTurns||source.skipOpponentTurn||
-    /heal|mercy|restore|shield|guard|recovery|parry|nornos.mask/.test(text));
-}
 function updateHP() {
   if (!currentBoss) return;
   const empress = Boolean(currentBossState.empress);
   const maxHP = empress ? currentBoss.empress.maxHP : currentBoss.maxHP;
-  const playerMaxHP = Number(currentBossState.playerMaxHP||currentBoss.playerMaxHP);
   const hp = empress ? currentBossState.empressHP : bossHP;
   $("boss-hp-text").textContent = `${fmt(hp)} / ${fmt(maxHP)}`;
   $("boss-hp-fill").style.width = `${Math.max(0,hp/maxHP*100)}%`;
   $("boss-shield-fill").style.width = currentBoss.shield ? `${Math.max(0,bossShield/currentBoss.shield*100)}%` : "0%";
   $("boss-hp-percent").textContent = `${Math.ceil(Math.max(0,hp/maxHP*100))}%`;
   $("player-hp-text").textContent = fmt(playerHP);
+  const playerMaxHP=Number(currentBossState.playerMaxHP||currentBoss.playerMaxHP);
   $("player-hp-fill").style.width = `${Math.max(0,playerHP/playerMaxHP*100)}%`;
-  $("player-hp-max-text").textContent = `${fmt(playerMaxHP)} HP`;
   $("player-status-text").textContent = playerHP<playerMaxHP*.25 ? "SOUL CRITICAL" : "STILL STANDING";
+  $("player-hp-text").nextElementSibling.textContent=`/ ${fmt(playerMaxHP)} HP`;
   updateWallet();
   const remaining = [...document.querySelectorAll("#attack-grid .attack-button:not(.potion-button):not(.broken):not(:disabled)")].length;
-  const attacksRemaining=currentBossState.attacksRemaining==null
-    ?remaining
-    :Math.max(0,Number(currentBossState.attacksRemaining)||0);
-  if(attacksRemaining===0){
-    document.querySelectorAll("#attack-grid .attack-button[data-attack-key]").forEach(button=>button.disabled=true);
-  }
-  $("player-attacks-remain").textContent = String(attacksRemaining).padStart(2,"0");
-  $("attack-count").textContent = `${String(attacksRemaining).padStart(2,"0")} AVAILABLE`;
+  const displayedRemaining=Number.isFinite(Number(currentBossState.attacksRemaining))?Math.max(0,Number(currentBossState.attacksRemaining)):remaining;
+  $("player-attacks-remain").textContent = String(displayedRemaining).padStart(2,"0");
+  $("attack-count").textContent = `${String(displayedRemaining).padStart(2,"0")} AVAILABLE`;
 }
 function applyBossDamage(damage) {
   let amount = Math.max(0,Number(damage)||0);
+  const handler=currentBoss?.hooks?.applyIncomingDamage;
+  if(handler&&handler.call(currentBoss.hooks,ctxForBoss(),amount))return;
   if (bossShield>0) { const absorbed=Math.min(bossShield,amount); bossShield-=absorbed; amount-=absorbed; }
   bossHP=Math.max(0,bossHP-amount);
 }
-function damagePlayer(amount) { playerHP=Math.max(0,playerHP-Math.max(0,Number(amount)||0)); }
+function damagePlayer(amount) {
+  const scaled=Math.round(Math.max(0,Number(amount)||0)*Math.max(1,Number(account?.gauntletSoulDamageMultiplier)||1));
+  playerHP=Math.max(0,playerHP-scaled);
+}
 function attackToRange(attack) {
   if (attack.type === "base") return {min:attack.min,max:attack.max};
   return {min:Math.round(attack.power*.75),max:Math.round(attack.power*1.2)};
@@ -766,16 +748,17 @@ function attackToRange(attack) {
 
 function ctxForBoss() {
   return {
-    boss:currentBoss,
+    boss:{...currentBoss,playerMaxHP:Number(currentBossState.playerMaxHP||currentBoss.playerMaxHP)},
     state:currentBossState,
     get bossHP(){return bossHP;},
     set bossHP(v){bossHP=v;},
-    get bossShield(){return bossShield;},
-    set bossShield(v){bossShield=Math.max(0,Number(v)||0);},
     get playerHP(){return playerHP;},
     set playerHP(v){playerHP=v;},
     get playerMaxHP(){return Number(currentBossState.playerMaxHP||currentBoss.playerMaxHP);},
-    set playerMaxHP(v){currentBossState.playerMaxHP=Math.max(1,Number(v)||currentBoss.playerMaxHP);},
+    set playerMaxHP(v){currentBossState.playerMaxHP=Math.max(1,Number(v)||1);},
+    get bossShield(){return bossShield;},
+    set bossShield(v){bossShield=Math.max(0,Number(v)||0);},
+    get gauntletSoulDamageMultiplier(){return Math.max(1,Number(account?.gauntletSoulDamageMultiplier)||1);},
     get busy(){return busy;},
     set busy(v){busy=v;},
     bossAttackEnabled:value=>{bossAttackEnabled=value;},
@@ -815,23 +798,31 @@ function ctxForBoss() {
     completeVictory,
     lose:showGameOver,
     getAttackKeyForObject,
+    getAttackButtons:()=>[...document.querySelectorAll("#attack-grid .attack-button:not(.potion-button)")],
+    getPlayerAttackButtons:()=>[...document.querySelectorAll("#attack-grid .attack-button:not(.potion-button):not(:disabled)")],
     deleteAttack:key=>{
-      currentBossState.permanentlyDeletedAttacks=currentBossState.permanentlyDeletedAttacks||new Set();
-      currentBossState.permanentlyDeletedAttacks.add(String(key));
-      [...document.querySelectorAll("#attack-grid [data-attack-key]")]
-        .find(button=>button.dataset.attackKey===String(key))?.remove();
-      updateHP();
+      const button=[...document.querySelectorAll("#attack-grid [data-attack-key]")].find(el=>el.dataset.attackKey===key);
+      if(button)button.remove();
+    },
+    breakAttackForMatches:(key,matches)=>{
+      if(!key)return;
+      currentBossState.brokenAttackMatches=currentBossState.brokenAttackMatches||{};
+      currentBossState.brokenAttackMatches[key]=Math.max(Number(currentBossState.brokenAttackMatches[key])||0,Number(matches)||0);
+      const saved=readAccountStorage("aurelius-broken-attacks",{});
+      saved[key]=Math.max(Number(saved[key])||0,Number(matches)||0);
+      writeAccountStorage("aurelius-broken-attacks",saved);
+      const button=[...document.querySelectorAll("#attack-grid [data-attack-key]")].find(el=>el.dataset.attackKey===key);
+      if(button){button.disabled=true;button.classList.add("aurelius-button-broken");button.title=`${button.textContent.trim()} // SHATTERED FOR ${matches} MATCHES`;}
     },
     setAttackSealed:(key,sealed)=>{
-      const button=[...document.querySelectorAll("#attack-grid .attack-button[data-attack-key]")]
-        .find(item=>item.dataset.attackKey===String(key));
-      button?.classList.toggle("blood-sealed",Boolean(sealed));
+      const button=[...document.querySelectorAll("#attack-grid [data-attack-key]")].find(el=>el.dataset.attackKey===key);
+      if(!button)return;
+      button.classList.toggle("blood-sealed",Boolean(sealed));
+      button.dataset.bloodSealed=sealed?"true":"false";
     },
-    getAttackButtons:()=>[...document.querySelectorAll("#attack-grid .attack-button[data-attack-key]")],
-    getPlayerAttackButtons:()=>[...document.querySelectorAll("#attack-grid .attack-button[data-attack-key]:not(:disabled)")],
-    get gauntletSoulDamageMultiplier(){return Number(window.YEN_GAUNTLET_SOUL_DAMAGE_MULTIPLIER)||1;},
     get lastPlayerDamage(){ return lastPlayerDamage; },
     get account(){ return account; },
+    savePersistent:(key,value)=>writeAccountStorage(key,value),
     findSkill:value=>findConfiguredSkill(value),
     playSkillVFX:(attack,kill=false)=>playConfiguredSkillVFX(attack,kill)
   };
@@ -869,7 +860,7 @@ async function startBattle(boss) {
   await wait(1500);
   if (boss.id === "argus") setMessage(boss.intro[0]);
   else if (boss.id === "azael") setMessage("Azael watches you. Something feels wrong.");
-  else setMessage(boss.readyMessage || `${boss.name} watches you. Choose your attack.`);
+  else setMessage(`${boss.readyMessage || `${boss.name} watches you. Choose your attack.`}${currentBossState.shieldBonus?` SHIELD POTION // +${fmt(currentBossState.shieldBonus)} MAX HP.`:""}`);
   bossAttackEnabled=true;
   busy=false;
 }
@@ -926,19 +917,10 @@ async function maybeBreakSpecialAttack(attack) {
 
 async function usePlayerAttack(attack) {
   if (busy || playerHP<=0 || battleFinished || !bossAttackEnabled) return;
-  if(currentBossState.attacksRemaining!=null&&currentBossState.attacksRemaining<=0){
-    setMessage("NO ATTACKS REMAINING // THE GAUNTLET HAS SEALED YOUR DECK.");
-    return;
-  }
-  if (brokenAttackIds.has(attack.key) || isCooling(attack)) return;
+  if (brokenAttackIds.has(attack.key) || Number(currentBossState.brokenAttackMatches?.[attack.key])>0 || isCooling(attack)) return;
   busy=true;
 
   const sourceSkill = attack.source;
-  if(currentBossState.healingDisabled&&isRecoveryAttack(attack)){
-    setMessage(`${attack.name} IS SEALED BY SOUL CRUSH. HEALING AND SHIELDS ARE DISABLED.`);
-    busy=false;
-    return;
-  }
   const maxUses = Number(sourceSkill?.usesPerBattle || 0);
   const usesBefore=sourceSkill?.id?Number(skillUses.get(String(sourceSkill.id))||0):0;
   if (maxUses > 0) {
@@ -990,6 +972,9 @@ async function usePlayerAttack(attack) {
   if (currentBoss.id === "nebula" && attack._nebulaFixedDamage) damage = attack._nebulaFixedDamage;
   if (skillResult?.damage != null) damage = Number(skillResult.damage);
   if (attack._seaReducedDamage) damage = attack._seaReducedDamage;
+  if(currentBoss.hooks?.modifyPlayerDamage){
+    damage=Number(currentBoss.hooks.modifyPlayerDamage(ctx,damage,attack))||0;
+  }
   if (wasStunned) {
     currentBossState.stunned=false;
     damage=Math.round(damage*1.35);
@@ -999,13 +984,8 @@ async function usePlayerAttack(attack) {
     setMessage(skillResult?.message || `${pick(attack.messages)} ${currentBoss.name} takes ${fmt(damage)} damage.`);
   }
 
-  if(currentBoss.hooks?.modifyPlayerDamage){
-    const modified=currentBoss.hooks.modifyPlayerDamage(ctx,damage,attack);
-    if(modified!=null)damage=Math.max(0,Number(modified)||0);
-  }
   lastPlayerDamage = damage;
-  const damageHandled=currentBoss.hooks?.applyIncomingDamage?.(ctx,damage,attack)===true;
-  if(!damageHandled)applyBossDamage(Math.min(bossHP+bossShield,damage));
+  applyBossDamage(Math.min(bossHP+bossShield,damage));
   updateHP();
   if (maxUses > 0 && Number(skillUses.get(String(sourceSkill.id)) || 0) >= maxUses) {
     const spent = [...document.querySelectorAll("#attack-grid .attack-button[data-attack-key]")].find(b=>b.dataset.attackKey===attack.key);
@@ -1048,15 +1028,14 @@ async function usePlayerAttack(attack) {
 
 async function bossTurn() {
   if (!bossAttackEnabled || playerHP<=0 || bossHP<=0) return;
-  const ignoresBossTurnSkip=currentBoss.hooks?.ignoresBossTurnSkip;
-  const skipIgnored=typeof ignoresBossTurnSkip==="function"
-    ? ignoresBossTurnSkip(ctxForBoss())
-    : Boolean(ignoresBossTurnSkip);
-  if (Number(currentBossState.bossTurnSkip||0) > 0 && !skipIgnored) {
+  if (Number(currentBossState.bossTurnSkip||0) > 0) {
+    if(currentBoss.hooks?.ignoresBossTurnSkip?.(ctxForBoss()))currentBossState.bossTurnSkip=0;
+    else {
     currentBossState.bossTurnSkip--;
     updateHP();
     setMessage(`PERFECT PARRY // ${currentBossState.bossTurnSkip} TURN${currentBossState.bossTurnSkip===1?"":"S"} REMAINING.`);
     return;
+    }
   }
   const hook=currentBoss.hooks?.bossTurn;
   if (hook) { await hook.call(currentBoss.hooks,ctxForBoss()); return; }
@@ -1081,12 +1060,19 @@ async function completeVictory(reward,bossName) {
   battleFinished=true;
   bossAttackEnabled=false;
   currentBoss.hooks?.cleanup?.(ctxForBoss());
+  if(currentBoss.hooks?.beforeVictory)await currentBoss.hooks.beforeVictory(ctxForBoss());
   account.dox += toDox(reward);
   if (currentBoss.rewardSkill) {
     account.ownedSkills = Array.isArray(account.ownedSkills) ? account.ownedSkills : [];
     if (!account.ownedSkills.some(v => String(v) === String(currentBoss.rewardSkill))) account.ownedSkills.push(currentBoss.rewardSkill);
   }
   account.defeated[currentBoss.id]=(account.defeated[currentBoss.id]||0)+1;
+  writeAccountStorage("defeated",account.defeated);
+  if(currentBoss.rewardBadge){
+    account.badges=Array.isArray(account.badges)?account.badges:[];
+    if(!account.badges.includes(currentBoss.rewardBadge))account.badges.push(currentBoss.rewardBadge);
+    writeAccountStorage("badges",account.badges);
+  }
   await saveAccount();
   updateWallet();
   $("boss-status-text").textContent="ENCOUNTER CLEARED";
@@ -1098,14 +1084,12 @@ async function completeVictory(reward,bossName) {
 
 function showVictorySequence(reward,bossName) {
   return new Promise(async resolve => {
-    const unlockedKishin=window.YEN_HELMET?.targets?.find(target=>target.requiresDefeat===currentBoss?.id);
     const overlay=document.createElement("div");
     overlay.className="result-sequence victory-sequence";
-    overlay.innerHTML=`<div class="result-runes"></div><div class="result-center"><div class="result-kicker">${bossName} // ENCOUNTER CLEARED</div><h1>VICTORIOUS!</h1><p>THE BOSS HAS FALLEN.</p>${unlockedKishin?`<p class="gauntlet-unlock-message">HELMET UNLOCKED // ${unlockedKishin.name} IS NOW IN STOCK</p>`:""}</div><div class="money-reward"><span>DOX REWARD</span><strong>+0 DOX</strong></div>${currentBoss?.rewardSkill ? `<div class="reward-skill-card"><span>NEW ATTACK UNLOCKED</span><strong>${findConfiguredSkill(currentBoss.rewardSkill)?.name || currentBoss.rewardSkill}</strong><small>ADDED TO YOUR OWNED SKILLS // ID: ${currentBoss.rewardSkill}</small></div>` : ""}`;
+    overlay.innerHTML=`<div class="result-runes"></div><div class="result-center"><div class="result-kicker">${bossName} // ENCOUNTER CLEARED</div><h1>VICTORIOUS!</h1><p>THE BOSS HAS FALLEN.</p></div><div class="money-reward"><span>DOX REWARD</span><strong>+0 DOX</strong></div>${currentBoss?.rewardSkill ? `<div class="reward-skill-card"><span>NEW ATTACK UNLOCKED</span><strong>${findConfiguredSkill(currentBoss.rewardSkill)?.name || currentBoss.rewardSkill}</strong><small>ADDED TO YOUR OWNED SKILLS // ID: ${currentBoss.rewardSkill}</small></div>` : ""}`;
     document.body.appendChild(overlay);
     const strong=overlay.querySelector("strong");
     const target=reward;
-    strong.title=`${target.toLocaleString("en-US")} DOX`;
     let shown=0n;
     const steps=36;
     const increment=target/BigInt(steps)||1n;
@@ -1133,7 +1117,7 @@ function showGameOver() {
   $("boss-music").pause();
   const overlay=document.createElement("div");
   overlay.className="result-sequence defeat-sequence";
-  overlay.innerHTML=`<div class="defeat-static"></div><div class="result-center"><div class="result-kicker">${currentBoss.name} // SIGNAL LOST</div><h1>DEFEATED.</h1><p>YOUR SOUL HAS BEEN CRUSHED.</p></div><div class="loss-reward"><span>DOX KEPT</span><strong title="${toDox(account.dox).toLocaleString("en-US")} DOX">${fmtDox(account.dox)}</strong></div><div class="result-actions"><button id="result-retry" class="menu-button primary">RETURN TO THE FIGHT</button><button id="result-lobby" class="menu-button">RETURN TO LOBBY</button></div>`;
+  overlay.innerHTML=`<div class="defeat-static"></div><div class="result-center"><div class="result-kicker">${currentBoss.name} // SIGNAL LOST</div><h1>DEFEATED.</h1><p>YOUR SOUL HAS BEEN CRUSHED.</p></div><div class="loss-reward"><span>DOX KEPT</span><strong>${fmtDox(account.dox)}</strong></div><div class="result-actions"><button id="result-retry" class="menu-button primary">RETURN TO THE FIGHT</button><button id="result-lobby" class="menu-button">RETURN TO LOBBY</button></div>`;
   document.body.appendChild(overlay);
   $("result-retry").onclick=async()=>{overlay.remove();await transition(()=>startBattle(currentBoss));};
   $("result-lobby").onclick=async()=>{overlay.remove();await transition(()=>{showScreen("lobby-screen");renderLobby();});};
@@ -1141,15 +1125,14 @@ function showGameOver() {
 
 async function usePotion(id) {
   if (busy || playerHP<=0 || battleFinished) return;
-  if(currentBossState.healingDisabled){setMessage("SOUL CRUSH // HEALING AND SHIELD ITEMS ARE DISABLED.");return;}
   const potion=POTIONS.find(x=>x.id===id);
   if (!potion || Number(account?.potions?.[id]||0)<=0) return;
-  const playerMaxHP=Number(currentBossState.playerMaxHP||currentBoss.playerMaxHP);
-  if (playerHP>=playerMaxHP) { setMessage("Your soul is already at full health."); return; }
+  if(currentBoss.id==="aurelius"&&currentBossState.healingDisabled){setMessage("SOUL CRUSH // HEALING IS SEALED FOR THIS STAGE.");return;}
+  if (playerHP>=Number(currentBossState.playerMaxHP||currentBoss.playerMaxHP)) { setMessage("Your soul is already at full health."); return; }
   busy=true;
   account.potions[id]--;
   const before=playerHP;
-  playerHP=Math.min(playerMaxHP,playerHP+potion.heal);
+  playerHP=Math.min(Number(currentBossState.playerMaxHP||currentBoss.playerMaxHP),playerHP+potion.heal);
   updateHP();
   buildAttackButtons();
   setMessage(`${potion.name} restores ${fmt(playerHP-before)} HP.`);
@@ -1214,7 +1197,9 @@ setInterval(updateCooldowns,250);
 
 /* ------------------------- BOOT ------------------------- */
 async function boot() {
-  setGameVersion("og");
+  if (gameVersion) setGameVersion(gameVersion);
+  else setBackground(CONFIG.background);
   showScreen("start-screen");
+  if (!gameVersion) $("version-screen").classList.remove("hidden");
 }
 boot();
