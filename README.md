@@ -55,7 +55,8 @@ The shared `script.js` is only the battle/UI engine. Boss-specific behavior belo
 - Vaelor has five overkill-proof 1,000,000-HP armor plates; breaking them raises his damage and permanently increases gauntlet damage taken for that account.
 - Draven has three 50,000,000-HP blood barriers, hijacks attack cards, and heals from damage dealt.
 - Aurelius has five divine stages, red/black neon effects, a 25-second Riftbreak lane-dodging challenge, and attack cards that can remain broken for ten matches.
-- Defeating Aurelius awards the Badge of Honor and displays the hunter tribute before the standard victory screen.
+- Aurelius's defeat uses his supplied defeat art and a FINISH HIM prompt. The final blow brings in Sanguis, who has the same vitality, two stages, 90 attacks including 45 timed counter trials, and adapts to repeated weapons and player health.
+- Defeating Sanguis completes the gauntlet, awards the Badge of Honor, and displays the hunter tribute before the standard victory screen.
 - The Merchant sells Titan's Last Bastion for 1 quintillion DOX. It is consumed at battle start and adds 1,000,000 HP per charge; multiple charges stack.
 - Large DOX balances use compact labels such as `1.9M` so they fit the wallet and reward displays.
 

@@ -116,6 +116,7 @@ window.YEN_BOSSES.aurelius={
   cardImage:"assets/Aurelius.png",
   idle:"assets/Aurelius.png",
   fight:"assets/Aurelius.png",
+  defeatImage:"assets/Aurelius_Defeat.png",
   music:"assets/korthas-theme.mp3",
   battleBackground:"assets/VVF.gif",
   battleClass:"aurelius-battle",
@@ -338,6 +339,49 @@ window.YEN_BOSSES.aurelius={
       aureliusShowButtonStrike(selected);
       selected.forEach(button=>ctx.breakAttackForMatches(button.dataset.attackKey,10));
       ctx.setMessage("SOVEREIGN'S DECREE // TARGETED ATTACKS SHATTER FOR TEN MATCHES.");
+    },
+    async onDefeat(ctx){
+      ctx.bossAttackEnabled(false);
+      ctx.setCharacter(ctx.boss.defeatImage);
+      ctx.setPhase("AURELIUS DEFEATED // FINISH HIM");
+      ctx.setStatus("THE SERAPH HAS FALLEN");
+      ctx.setMessage("The Storm-Lotus Seraph collapses. End this.");
+      ctx.showFlash();
+      ctx.shake();
+      const grid=document.getElementById("attack-grid");
+      [...grid.children].forEach(button=>button.classList.add("defeat-fade"));
+      await ctx.wait(620);
+      grid.classList.add("finishing-state");
+      grid.innerHTML="";
+      const finish=document.createElement("button");
+      finish.className="finish-him-button";
+      finish.innerHTML="<span>FINISH HIM</span><small>THE FINAL BLOW</small>";
+      finish.onclick=async()=>{
+        if(ctx.isBusy())return;
+        ctx.setBusy(true);
+        finish.disabled=true;
+        ctx.setMessage("YOU DRIVE THE FINAL BLOW INTO AURELIUS.");
+        ctx.showFlash();
+        ctx.shake();
+        const punishment=Math.round(ctx.playerMaxHP*.6*ctx.gauntletSoulDamageMultiplier);
+        ctx.playerHP=Math.max(1,ctx.playerHP-punishment);
+        ctx.updateHP();
+        window.YEN_SHOW_AURELIUS_VFX?.("THE SERAPH'S LAST BREATH // SOUL SHATTER","last-stand");
+        await ctx.wait(850);
+        const sanguis=window.YEN_BOSSES.sanguis;
+        if(!sanguis)throw new Error("Sanguis boss data is not loaded.");
+        for(const line of sanguis.intro){
+          ctx.setMessage(line);
+          ctx.addMessageClass("defeat-text");
+          await ctx.wait(1800);
+        }
+        ctx.removeMessageClass("defeat-text");
+        ctx.setPhase("THE BROTHER'S CHALLENGE // SANGUIS");
+        await ctx.transformBoss(sanguis);
+      };
+      grid.appendChild(finish);
+      document.getElementById("attack-count").textContent="01 FINAL BLOW";
+      setTimeout(()=>finish.classList.add("shaking-letters"),80);
     },
     async beforeVictory(ctx){
       ctx.account.gauntletSoulDamageMultiplier=1;

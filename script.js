@@ -807,6 +807,47 @@ function ctxForBoss() {
     isCooling,
     attackToRange,
     completeVictory,
+    transformBoss:async nextBoss=>{
+      if(!nextBoss)throw new Error("Cannot transform into a missing boss.");
+      const savedPlayerHP=playerHP;
+      const savedPlayerMaxHP=Number(currentBossState.playerMaxHP||currentBoss.playerMaxHP);
+      const savedShieldBonus=Number(currentBossState.shieldBonus)||0;
+      currentBoss.hooks?.cleanup?.(ctxForBoss());
+      currentBoss=nextBoss;
+      currentBossState=createBossState(nextBoss);
+      currentBossState.playerMaxHP=savedPlayerMaxHP;
+      currentBossState.shieldBonus=savedShieldBonus;
+      playerHP=savedPlayerHP;
+      bossHP=nextBoss.maxHP;
+      bossShield=nextBoss.shield||0;
+      bossAttackEnabled=false;
+      battleFinished=false;
+      $("battle-screen").className=`battle-screen ${nextBoss.battleClass||""}`.trim();
+      setBackground(nextBoss.battleBackground||CONFIG.background);
+      setPhaseLabel(`PHASE ONE // ${nextBoss.name}`);
+      setCharacter("battle-boss",nextBoss.fight);
+      $("boss-name").textContent=nextBoss.name;
+      $("boss-level").textContent=`${nextBoss.stars} ★`;
+      $("boss-kicker").textContent=nextBoss.title;
+      $("battle-title").textContent=nextBoss.battleTitle||"THE KING HAS AWAKENED";
+      $("boss-name").className="";
+      $("boss-aura").className="boss-aura";
+      $("boss-hp-label").textContent=nextBoss.shield?"SHIELD // VITALITY":"ANCIENT SOUL SIGNATURE";
+      $("boss-status-text").textContent="DORMANT POWER AWAKENED";
+      buildAttackButtons();
+      updateHP();
+      setMessage(nextBoss.intro?.[0]||`${nextBoss.name} has entered the fight.`);
+      if(settings.music){
+        const music=$("boss-music");
+        music.src=nextBoss.music;
+        music.loop=true;
+        music.volume=.6;
+        music.play().catch(()=>{});
+      }
+      if(nextBoss.hooks?.onStart)await nextBoss.hooks.onStart(ctxForBoss());
+      bossAttackEnabled=true;
+      busy=false;
+    },
     lose:showGameOver,
     getAttackKeyForObject,
     getAttackButtons:()=>[...document.querySelectorAll("#attack-grid .attack-button:not(.potion-button)")],
