@@ -63,7 +63,7 @@ window.YEN_ACCOUNTS = [
   {
     id: "slap",
     name: "Salp",
-    power: 1000000000000000000000,
+    power: 1000000000000000000000000000000000,
     rarity: "CUSTOM",
     color: "#ff0000",
     description: "A custom account-only attack."
