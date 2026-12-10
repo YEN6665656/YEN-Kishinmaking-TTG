@@ -471,7 +471,7 @@ $("helmet-shop-back")?.addEventListener("click",async()=>{await transition(()=>{
 function buildSkillCatalog() {
   const main = Array.isArray(window.YEN_MERCHANT?.skills) ? window.YEN_MERCHANT.skills : [];
   const special = Array.isArray(window.YEN_SPECIAL_SKILLS) ? window.YEN_SPECIAL_SKILLS.filter(s=>s.shopVisible) : [];
-  return [...main, ...special];
+  return [...main, ...special].sort((a,b)=>Number(Boolean(b.shopTop))-Number(Boolean(a.shopTop)));
 }
 const POTIONS = Array.isArray(window.YEN_MERCHANT?.potions) ? window.YEN_MERCHANT.potions : [];
 
@@ -550,9 +550,11 @@ function renderSkillsStatus(){
 }
 function createSkillCard(skill) {
   const owned=isSkillOwned(skill),el=document.createElement("article");
-  el.className=`skill-card ${skill.enchanted?"enchanted":""} ${skill.sword?"sword-stock":""} ${owned?"owned":""} ${skill.rewardOnly?"reward-only":""}`;
+  el.className=`skill-card ${skill.enchanted?"enchanted":""} ${skill.curseEnchanted?"curse-enchanted":""} ${skill.sword?"sword-stock":""} ${skill.shopTop?"shop-featured":""} ${owned?"owned":""} ${skill.rewardOnly?"reward-only":""}`;
   el.style.setProperty("--rarity",skill.color);
-  el.innerHTML=`<div class="skill-rarity">${skill.rarity}${skill.enchanted?" // ✦ ENCHANTED":""}</div>${owned?'<span class="owned-tag">OWNED</span>':skill.rewardOnly?'<span class="owned-tag">BOSS REWARD</span>':''}<h3>${skill.name}</h3><p>${skill.description}</p><div class="skill-price">${owned?"ALREADY OWNED":skill.rewardOnly?"DEFEAT SEA PREDATOR":fmtDox(skill.cost)+" DOX"}</div>`;
+  const enchantedLabel=skill.curseEnchanted?" // ☠ CURSE ENCHANTED":skill.enchanted?" // ✦ ENCHANTED":"";
+  const status=owned?(skill.offSale?"OWNED // OFF-SALE":"OWNED"):skill.offSale?"OFF-SALE":skill.rewardOnly?"BOSS REWARD":"";
+  el.innerHTML=`<div class="skill-rarity">${skill.rarity}${enchantedLabel}</div>${status?`<span class="owned-tag">${status}</span>`:""}<h3>${skill.name}</h3><p>${skill.description}</p><div class="skill-price">${owned?(skill.offSale?"OWNED // OFF-SALE":"ALREADY OWNED"):skill.offSale?"OFF-SALE":skill.rewardOnly?"DEFEAT SEA PREDATOR":fmtDox(skill.cost)+" DOX"}</div>`;
   el.addEventListener("click",()=>openSkillDetail(skill));
   return el;
 }
@@ -577,8 +579,10 @@ function openSkillDetail(skill, shop="main") {
   wrap.className = "skill-detail";
   const owned = isSkillOwned(skill);
   const cost = BigInt(skill.cost);
-  const unavailable=Boolean(skill.rewardOnly);
-  wrap.innerHTML = `<div class="skill-detail-card ${skill.enchanted?"enchanted":""} ${skill.sword?"sword-stock":""}"><div class="skill-rarity" style="--rarity:${skill.color}">${skill.rarity}${skill.enchanted?" // ✦ ENCHANTED":""}</div><h2>${skill.name}</h2><p>${skill.description}</p><div class="detail-price">${owned?"OWNED":unavailable?"BOSS REWARD ONLY":"COST: "+fmtDox(cost)+" DOX"}</div><div class="skill-detail-actions"><button class="menu-button primary" id="skill-buy" ${owned||unavailable||account.dox<cost?"disabled":""}>${owned?"OWNED":unavailable?"BOSS REWARD":account.dox<cost?"NOT ENOUGH DOX":"BUY SKILL"}</button><button class="menu-button" id="skill-close">CLOSE</button></div></div>`;
+  const unavailable=Boolean(skill.rewardOnly||skill.offSale);
+  const unavailableLabel=skill.offSale?"OFF-SALE":"BOSS REWARD ONLY";
+  const enchantedLabel=skill.curseEnchanted?" // ☠ CURSE ENCHANTED":skill.enchanted?" // ✦ ENCHANTED":"";
+  wrap.innerHTML = `<div class="skill-detail-card ${skill.enchanted?"enchanted":""} ${skill.curseEnchanted?"curse-enchanted":""} ${skill.sword?"sword-stock":""} ${skill.shopTop?"shop-featured":""}"><div class="skill-rarity" style="--rarity:${skill.color}">${skill.rarity}${enchantedLabel}</div><h2>${skill.name}</h2><p>${skill.description}</p><div class="detail-price">${owned?(skill.offSale?"OWNED // OFF-SALE":"OWNED"):unavailable?unavailableLabel:"COST: "+fmtDox(cost)+" DOX"}</div><div class="skill-detail-actions"><button class="menu-button primary" id="skill-buy" ${owned||unavailable||account.dox<cost?"disabled":""}>${owned?"OWNED":unavailable?unavailableLabel:account.dox<cost?"NOT ENOUGH DOX":"BUY SKILL"}</button><button class="menu-button" id="skill-close">CLOSE</button></div></div>`;
   document.body.appendChild(wrap);
   $("skill-close").onclick = () => wrap.remove();
   if (!owned && !unavailable && account.dox >= cost) {
@@ -676,13 +680,14 @@ function buildAttackButtons() {
 }
 function addAttackButton(attack) {
   const button = document.createElement("button");
-  button.className = `attack-button ${attack.type!=="base"?"owned-skill":""} ${attack.source?.enchanted?"enchanted-skill":""} ${attack.source?.special === "rainbow-sword" ? "rainbow-sword-button" : ""} ${attack.source?.special === "trident-of-co-op" ? "trident-coop-button" : ""} ${attack.source?.special === "deathsringer" ? "deathsringer-button" : ""} ${attack.source?.special === "helmet-kishin" ? `helmet-kishin-button ${attack.source.id}` : ""}`;
+  button.className = `attack-button ${attack.type!=="base"?"owned-skill":""} ${attack.source?.enchanted?"enchanted-skill":""} ${attack.source?.curseEnchanted?"curse-enchanted-skill":""} ${attack.source?.special === "rainbow-sword" ? "rainbow-sword-button" : ""} ${attack.source?.special === "trident-of-co-op" ? "trident-coop-button" : ""} ${attack.source?.special === "deathsringer" ? "deathsringer-button" : ""} ${attack.source?.special === "helmet-kishin" ? `helmet-kishin-button ${attack.source.id}` : ""}`;
   if (currentBossState.introLocked) {
     button.classList.add("battle-locked");
     button.disabled = true;
     button.setAttribute("aria-label", `${attack.name} locked during Aethelgard's introduction`);
   }
   button.dataset.attackKey = attack.key;
+  if(attack.source?.ignoreAureliusCurse)button.dataset.ignoreAureliusCurse="true";
   if (attack.source?.imageId && attack.source?.image) {
     const img=document.createElement("img"); img.className="attack-button-image"; img.src=attack.source.image; img.alt="";
     button.appendChild(img);
@@ -691,8 +696,9 @@ function addAttackButton(attack) {
   const brokenMatches=Number(currentBossState.brokenAttackMatches?.[attack.key])||0;
   button.title = brokenMatches>0?`${attack.name} // SHATTERED FOR ${brokenMatches} MORE MATCH${brokenMatches===1?"":"ES"}`:(attack.source?.description || attack.name);
   if (attack.source?.color) button.style.setProperty("--rarity",attack.source.color);
-  if (brokenMatches>0) { button.disabled=true; button.classList.add("aurelius-button-broken"); }
-  if (brokenAttackIds.has(attack.key)) { button.disabled=true; button.classList.add("broken"); }
+  const ignoresAureliusCurse=currentBoss?.id==="aurelius"&&attack.source?.ignoreAureliusCurse;
+  if (brokenMatches>0&&!ignoresAureliusCurse) { button.disabled=true; button.classList.add("aurelius-button-broken"); }
+  if (brokenAttackIds.has(attack.key)&&!ignoresAureliusCurse) { button.disabled=true; button.classList.add("broken"); }
   button.onclick = () => usePlayerAttack(attack);
   document.getElementById("attack-grid").appendChild(button);
 }
@@ -741,10 +747,10 @@ function updateHP() {
   $("player-attacks-remain").textContent = String(displayedRemaining).padStart(2,"0");
   $("attack-count").textContent = `${String(displayedRemaining).padStart(2,"0")} AVAILABLE`;
 }
-function applyBossDamage(damage) {
+function applyBossDamage(damage,skipIncomingDamageHook=false) {
   let amount = Math.max(0,Number(damage)||0);
   const handler=currentBoss?.hooks?.applyIncomingDamage;
-  if(handler&&handler.call(currentBoss.hooks,ctxForBoss(),amount))return;
+  if(!skipIncomingDamageHook&&handler&&handler.call(currentBoss.hooks,ctxForBoss(),amount))return;
   if (bossShield>0) { const absorbed=Math.min(bossShield,amount); bossShield-=absorbed; amount-=absorbed; }
   bossHP=Math.max(0,bossHP-amount);
 }
@@ -969,7 +975,8 @@ async function maybeBreakSpecialAttack(attack) {
 
 async function usePlayerAttack(attack) {
   if (busy || playerHP<=0 || battleFinished || !bossAttackEnabled) return;
-  if (brokenAttackIds.has(attack.key) || Number(currentBossState.brokenAttackMatches?.[attack.key])>0 || isCooling(attack)) return;
+  const ignoresAureliusCurse=currentBoss?.id==="aurelius"&&attack.source?.ignoreAureliusCurse;
+  if ((!ignoresAureliusCurse&&(brokenAttackIds.has(attack.key) || Number(currentBossState.brokenAttackMatches?.[attack.key])>0)) || isCooling(attack)) return;
   busy=true;
 
   const sourceSkill = attack.source;
@@ -994,7 +1001,7 @@ async function usePlayerAttack(attack) {
     return;
   }
 
-  if (currentBoss.hooks?.beforePlayerAttack) {
+  if (!ignoresAureliusCurse&&currentBoss.hooks?.beforePlayerAttack) {
     const blocked=await currentBoss.hooks.beforePlayerAttack(ctx,attack);
     if (blocked) { busy=false; return; }
   }
@@ -1024,7 +1031,7 @@ async function usePlayerAttack(attack) {
   if (currentBoss.id === "nebula" && attack._nebulaFixedDamage) damage = attack._nebulaFixedDamage;
   if (skillResult?.damage != null) damage = Number(skillResult.damage);
   if (attack._seaReducedDamage) damage = attack._seaReducedDamage;
-  if(currentBoss.hooks?.modifyPlayerDamage){
+  if(!ignoresAureliusCurse&&currentBoss.hooks?.modifyPlayerDamage){
     damage=Number(currentBoss.hooks.modifyPlayerDamage(ctx,damage,attack))||0;
   }
   if (wasStunned) {
@@ -1037,7 +1044,7 @@ async function usePlayerAttack(attack) {
   }
 
   lastPlayerDamage = damage;
-  applyBossDamage(Math.min(bossHP+bossShield,damage));
+  applyBossDamage(Math.min(bossHP+bossShield,damage),Boolean(ignoresAureliusCurse));
   updateHP();
   if (maxUses > 0 && Number(skillUses.get(String(sourceSkill.id)) || 0) >= maxUses) {
     const spent = [...document.querySelectorAll("#attack-grid .attack-button[data-attack-key]")].find(b=>b.dataset.attackKey===attack.key);

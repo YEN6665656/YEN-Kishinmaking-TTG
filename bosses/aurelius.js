@@ -228,7 +228,7 @@ window.YEN_BOSSES.aurelius={
     },
     scrambleCards(ctx){
       if(ctx.state.scrambleTurns>0)return;
-      const buttons=ctx.getAttackButtons().filter(button=>!button.disabled);
+      const buttons=ctx.getAttackButtons().filter(button=>!button.disabled&&button.dataset.ignoreAureliusCurse!=="true");
       const selected=buttons.slice().sort(()=>Math.random()-.5).slice(0,Math.ceil(buttons.length/2));
       ctx.state.scrambledNames=selected.map((button,index)=>{
         const label=button.querySelector(".attack-button-label")||button;
