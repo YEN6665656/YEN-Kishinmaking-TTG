@@ -45,7 +45,7 @@ window.YEN_ACCOUNTS = [
     password: "666",
    dox: "2097910000000",
     defeated: { vaelor: 1 },
-    ownedSkills: ["win-can-make-sword","auralis-nyxara","fallen-samurai-90k", "lord-zephyrus-ivory-overlord","sea-predator-kishin"],
+    ownedSkills: ["win-can-make-sword","auralis-nyxara","fallen-samurai-90k", "lord-zephyrus-ivory-overlord","sea-predator-kishin", "morstum-anchor"],
     attacks: [],
     potions: {
       minor: 0,
